@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-CN" data-ef-accent="yellow" data-ef-paper="neutral" data-ef-cut="standard" data-ef-ground="contours" data-ef-density="standard" data-ef-motion="full">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>语法查询｜新高考日语知识总结</title>
+  <meta name="description" content="按章节、语法名称、解释正文和中日例句查询 370 条日语语法。">
+  <meta name="theme-color" content="#f4f4f2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#191919" media="(prefers-color-scheme: dark)">
+  <script>
+    try {
+      const saved = localStorage.getItem('nkgj-theme');
+      document.documentElement.dataset.theme = saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="assets/endfield.css">
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body class="ef ef-contours grammar-page">
+  <a class="skip-link" href="#grammarResults">跳到语法结果</a>
+  <div class="ef-tri" aria-hidden="true"><i></i><i></i><i></i></div>
+
+  <header class="mobile-topbar">
+    <a class="ef-btn small ef-back" href="index.html" aria-label="返回首页">‹</a>
+    <span class="mobile-brand"><small>Grammar Index</small>语法查询</span>
+    <button class="ef-btn small theme-toggle-mobile" type="button" data-theme-toggle aria-label="切换深浅色"><span class="theme-glyph" aria-hidden="true">◐</span><span data-theme-label>深浅</span></button>
+  </header>
+
+  <div class="reading-shell">
+    <nav class="ef-rail" aria-label="主导航">
+      <a class="brand rail-brand" href="index.html">
+        <strong>新高考日语知识总结</strong>
+        <span>Japanese / Archive</span>
+      </a>
+      <a href="index.html"><small>Home</small>首页</a>
+      <a href="日语语法分类.html" aria-current="page"><small>Grammar</small>语法查询</a>
+      <span class="rail-soon"><small>Reader</small>电子书 · 筹备中</span>
+      <div class="rail-theme">
+        <button class="ef-btn small" type="button" data-theme-toggle><span class="theme-glyph" aria-hidden="true">◐</span><span data-theme-label>深色模式</span></button>
+      </div>
+    </nav>
+
+    <main class="grammar-layout" id="main">
+      <section class="grammar-sheet" aria-labelledby="pageTitle">
+        <header class="grammar-head">
+          <p class="ef-eyebrow slash">Grammar Index / Public Edition</p>
+          <p class="ef-crumb ef-field"><a href="index.html">首页</a><span>语法查询</span></p>
+          <div class="grammar-head__meta">
+            <span class="ef-tag">公开版</span>
+            <span class="ef-kv"><span>范围</span><span>全站语法</span></span>
+            <span class="ef-state">已开放</span>
+          </div>
+          <h1 id="pageTitle">语法查询</h1>
+          <p class="grammar-head__sub">输入中文、日文语法或例句片段即可查询。核心解释会用荧光笔标出，接续、用法与注意事项会以黄块标签和粗体层级呈现。</p>
+          <ul class="ef-facts grammar-head__facts ef-field">
+            <li>13 章</li>
+            <li>44 小节</li>
+            <li>370 条</li>
+            <li>按空格可组合多个关键词</li>
+          </ul>
+          <div class="ef-tri grammar-head__tri" aria-hidden="true"><i></i><i></i><i></i></div>
+        </header>
+
+        <section class="search-dock" aria-label="搜索与筛选">
+          <form class="search-form" role="search" onsubmit="return false">
+            <label class="sr-only" for="grammarSearch">搜索语法名称、正文或例句</label>
+            <div class="ef-search">
+              <input id="grammarSearch" type="search" maxlength="160" autocomplete="off" spellcheck="false" placeholder="搜索语法 / 接续 / 例句">
+            </div>
+            <button class="ef-btn small clear-search" id="clearSearch" type="button" hidden>清空</button>
+          </form>
+          <div class="search-controls">
+            <div class="ef-seg search-scope" role="radiogroup" aria-label="搜索范围">
+              <label><input type="radio" name="searchScope" value="all" checked><span>全部</span></label>
+              <label><input type="radio" name="searchScope" value="name"><span>语法名称</span></label>
+              <label><input type="radio" name="searchScope" value="examples"><span>例句</span></label>
+            </div>
+            <span class="search-help">按 <b>/</b> 聚焦搜索框</span>
+          </div>
+          <div class="result-bar">
+            <p class="result-count" id="resultCount" aria-live="polite">正在整理索引…</p>
+            <button class="ef-btn small filter-trigger" type="button" data-open-drawer="filterDrawer"><span data-filter-label>筛选章节</span></button>
+          </div>
+        </section>
+
+        <div class="grammar-results" id="grammarResults">
+          <div class="ef-empty">正在读取公开语法索引。</div>
+        </div>
+
+        <noscript><p class="ef-notice" data-flag="提示">需要启用 JavaScript 才能搜索和展开语法详情。</p></noscript>
+
+        <footer class="grammar-footer">
+          <span class="footer-mark"><b>370</b> 条公开语法</span>
+          <span>内容来源：《新高考日语知识总结与练习》｜页码按印刷版标注</span>
+          <nav class="footer-links" aria-label="页脚链接">
+            <a href="index.html">返回首页</a>
+            <a href="assets/licenses/Saira-OFL.txt">字体许可</a>
+            <a href="assets/licenses/endfield-ui-LICENSE.txt">界面规范许可</a>
+          </nav>
+        </footer>
+      </section>
+
+      <aside class="grammar-margin" aria-label="章节筛选与来源说明">
+        <h2>Chapters / 章节</h2>
+        <div class="chapter-ledger" data-filter-chips></div>
+
+        <h2>Search Guide / 搜索</h2>
+        <p><strong>全部</strong>覆盖名称、解释与例句；<strong>语法名称</strong>只看标题；<strong>例句</strong>只查中日对照句。</p>
+
+        <div class="grammar-margin__note">
+          <h2>Source / 来源</h2>
+          <p><strong>《新高考日语知识总结与练习》</strong></p>
+          <p>正文来自扫描版教材整理，个别注音、表格形状或版式可能未完整保留。页面保留印刷页码，便于回查。</p>
+        </div>
+
+        <h2>Theme / 显示</h2>
+        <button class="ef-btn small" type="button" data-theme-toggle><span class="theme-glyph" aria-hidden="true">◐</span><span data-theme-label>深色模式</span></button>
+      </aside>
+    </main>
+  </div>
+
+  <dialog class="ef-drawer" id="filterDrawer" aria-labelledby="filterDrawerTitle">
+    <div class="body">
+      <div class="grab" aria-hidden="true"></div>
+      <header>
+        <p class="ef-eyebrow slash">Filter / Chapter</p>
+        <h2 id="filterDrawerTitle">筛选章节</h2>
+      </header>
+      <div class="filter-sheet">
+        <p>当前范围内预计显示 <strong id="drawerResultCount">370 条</strong>。选择后结果会在页面中同步更新。</p>
+        <div class="filter-grid" data-filter-chips></div>
+        <p class="ef-actions">
+          <button class="ef-btn go" type="button" data-close-drawer>查看结果</button>
+          <button class="ef-btn" type="button" data-close-drawer>取消</button>
+        </p>
+      </div>
+    </div>
+  </dialog>
+
+  <nav class="ef-tabbar site-tabbar" aria-label="移动端主导航">
+    <a href="index.html"><small>Home</small>首页</a>
+    <a href="日语语法分类.html" aria-current="page"><small>Grammar</small>语法</a>
+    <span class="is-disabled" aria-disabled="true"><small>Reader</small>电子书</span>
+  </nav>
+
+  <script src="assets/grammar-data.js" defer></script>
+  <script src="assets/site.js" defer></script>
+  <script src="assets/grammar.js" defer></script>
+</body>
+</html>
+
+
