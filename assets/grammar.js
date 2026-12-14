@@ -60,6 +60,11 @@
     return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   }
 
+  function ebookHref(bookPage) {
+    const page = Number(bookPage);
+    return Number.isFinite(page) ? `电子书.html?bookPage=${page}` : '电子书.html';
+  }
+
   function terms() {
     return state.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
   }
@@ -157,7 +162,7 @@
     const sourceNote = item.bookPageNote
       ? `<p class="source-note"><strong>来源说明 / </strong>${escapeHtml(item.bookPageNote)}</p>`
       : '';
-    return `<div class="grammar-detail__inner"><div class="grammar-prose">${html.join('')}</div><p class="grammar-source"><span class="ef-tag">书 p.${escapeHtml(item.bookPage)}</span><span>${escapeHtml(item.category)} / ${escapeHtml(item.section)}</span></p>${sourceNote}</div>`;
+    return `<div class="grammar-detail__inner"><div class="grammar-prose">${html.join('')}</div><p class="grammar-source"><span class="ef-tag">书 p.${escapeHtml(item.bookPage)}</span><span>${escapeHtml(item.category)} / ${escapeHtml(item.section)}</span><a class="grammar-source__link" href="${ebookHref(item.bookPage)}">查看教材原页 <span aria-hidden="true">→</span></a></p>${sourceNote}</div>`;
   }
 
   function renderFilterButtons() {
@@ -353,4 +358,5 @@
 
   render();
 })();
+
 

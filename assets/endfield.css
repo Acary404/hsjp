@@ -164,17 +164,17 @@
   pointer-events: none;
   background: var(--ef-contour);
   -webkit-mask:
-    url('./contours/contour-a.svg') right -9rem top -7rem / 52rem auto no-repeat,
-    url('./contours/contour-b.svg') left -6rem bottom -14rem / 40rem auto no-repeat;
+    url('./contours/contour-a.svg?v=f5c37849376e') right -9rem top -7rem / 52rem auto no-repeat,
+    url('./contours/contour-b.svg?v=a35aa160e62c') left -6rem bottom -14rem / 40rem auto no-repeat;
   mask:
-    url('./contours/contour-a.svg') right -9rem top -7rem / 52rem auto no-repeat,
-    url('./contours/contour-b.svg') left -6rem bottom -14rem / 40rem auto no-repeat;
+    url('./contours/contour-a.svg?v=f5c37849376e') right -9rem top -7rem / 52rem auto no-repeat,
+    url('./contours/contour-b.svg?v=a35aa160e62c') left -6rem bottom -14rem / 40rem auto no-repeat;
 }
 
 @media (max-width: 719px) {
   .ef-contours::before {
-    -webkit-mask: url('./contours/contour-a.svg') right -12rem top -4rem / 34rem auto no-repeat;
-    mask: url('./contours/contour-a.svg') right -12rem top -4rem / 34rem auto no-repeat;
+    -webkit-mask: url('./contours/contour-a.svg?v=f5c37849376e') right -12rem top -4rem / 34rem auto no-repeat;
+    mask: url('./contours/contour-a.svg?v=f5c37849376e') right -12rem top -4rem / 34rem auto no-repeat;
   }
 }
 

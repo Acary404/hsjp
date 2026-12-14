@@ -5,7 +5,7 @@
 
 @font-face {
   font-family: 'Saira Variable';
-  src: url('./fonts/Saira.ttf') format('truetype');
+  src: url('./fonts/Saira.ttf?v=9d050fc5a01c') format('truetype');
   font-style: normal;
   font-weight: 100 900;
   font-stretch: 50% 125%;
@@ -1348,4 +1348,49 @@ summary {
    abort that opt-in while navigating; keep the short component motion instead. */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: none; }
+}
+
+/* E-book portal and grammar-to-book bridge */
+.portal--reader {
+  background: var(--ef-panel);
+  border: 1px solid var(--ef-ink);
+  clip-path: polygon(0 0, calc(100% - 1.6rem) 0, 100% 1.6rem, 100% 100%, 0 100%);
+  transition: background-color 220ms var(--ef-ease), transform 220ms var(--ef-ease);
+}
+.portal--reader:hover,
+.portal--reader:focus-visible {
+  background: color-mix(in srgb, var(--ef-signal) 9%, var(--ef-panel));
+  transform: translateY(-2px);
+}
+.portal--reader:hover .portal__no,
+.portal--reader:focus-visible .portal__no {
+  color: var(--ef-ink);
+  -webkit-text-stroke-color: var(--ef-ink);
+}
+.portal--reader .portal-stamp {
+  padding: 0.2rem 0.45rem;
+  background: var(--ef-signal);
+  color: var(--ef-on-signal);
+}
+.grammar-source__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 34px;
+  margin-left: auto;
+  padding: 0.25rem 0.55rem;
+  background: var(--ef-signal);
+  color: var(--ef-on-signal);
+  font-weight: 800;
+  white-space: nowrap;
+}
+.grammar-source__link:hover,
+.grammar-source__link:focus-visible {
+  background: var(--ef-ink);
+  color: var(--ef-paper);
+}
+@media (max-width: 719px) {
+  .grammar-source__link {
+    margin-left: 0;
+  }
 }

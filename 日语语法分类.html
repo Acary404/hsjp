@@ -13,8 +13,9 @@
       document.documentElement.dataset.theme = saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
     } catch {}
   </script>
-  <link rel="stylesheet" href="assets/endfield.css">
-  <link rel="stylesheet" href="assets/site.css">
+  <link rel="icon" href="assets/favicon.svg?v=c65a484b8dcc" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/endfield.css?v=16692b10b124">
+  <link rel="stylesheet" href="assets/site.css?v=536fc5c8eb03">
 </head>
 <body class="ef ef-contours grammar-page">
   <a class="skip-link" href="#grammarResults">跳到语法结果</a>
@@ -34,7 +35,7 @@
       </a>
       <a href="index.html"><small>Home</small>首页</a>
       <a href="日语语法分类.html" aria-current="page"><small>Grammar</small>语法查询</a>
-      <span class="rail-soon"><small>Reader</small>电子书 · 筹备中</span>
+      <a href="电子书.html"><small>Reader</small>电子书</a>
       <div class="rail-theme">
         <button class="ef-btn small" type="button" data-theme-toggle><span class="theme-glyph" aria-hidden="true">◐</span><span data-theme-label>深色模式</span></button>
       </div>
@@ -94,6 +95,7 @@
           <span>内容来源：《新高考日语知识总结与练习》｜页码按印刷版标注</span>
           <nav class="footer-links" aria-label="页脚链接">
             <a href="index.html">返回首页</a>
+            <a href="电子书.html">查看电子书</a>
             <a href="assets/licenses/Saira-OFL.txt">字体许可</a>
             <a href="assets/licenses/endfield-ui-LICENSE.txt">界面规范许可</a>
           </nav>
@@ -140,13 +142,12 @@
   <nav class="ef-tabbar site-tabbar" aria-label="移动端主导航">
     <a href="index.html"><small>Home</small>首页</a>
     <a href="日语语法分类.html" aria-current="page"><small>Grammar</small>语法</a>
-    <span class="is-disabled" aria-disabled="true"><small>Reader</small>电子书</span>
+    <a href="电子书.html"><small>Reader</small>电子书</a>
   </nav>
 
-  <script src="assets/grammar-data.js" defer></script>
-  <script src="assets/site.js" defer></script>
-  <script src="assets/grammar.js" defer></script>
+  <script src="assets/grammar-data.js?v=7652db10d78f" defer></script>
+  <script src="assets/site.js?v=ddb94601bd63" defer></script>
+  <script src="assets/grammar.js?v=44793c666818" defer></script>
 </body>
 </html>
-
 

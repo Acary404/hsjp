@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="zh-CN" data-ef-accent="yellow" data-ef-paper="neutral" data-ef-cut="standard" data-ef-ground="contours" data-ef-density="standard" data-ef-motion="full">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>电子书｜新高考日语知识总结</title>
+  <meta name="description" content="在线阅读《新高考日语知识总结与练习》，支持印刷书页定位、缩放、全屏和语法分类跳转。">
+  <meta name="theme-color" content="#f4f4f2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#191919" media="(prefers-color-scheme: dark)">
+  <script>
+    try {
+      const saved = localStorage.getItem('nkgj-theme');
+      document.documentElement.dataset.theme = saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    } catch {}
+  </script>
+  <link rel="icon" href="assets/favicon.svg?v=c65a484b8dcc" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/endfield.css?v=16692b10b124">
+  <link rel="stylesheet" href="assets/site.css?v=536fc5c8eb03">
+  <link rel="stylesheet" href="assets/ebook.css?v=2fc9b37ca5df">
+</head>
+<body class="ef ef-contours ebook-page">
+  <a class="skip-link" href="#readerStage">跳到电子书阅读区</a>
+  <div class="ef-tri" aria-hidden="true"><i></i><i></i><i></i></div>
+
+  <header class="mobile-topbar">
+    <a class="ef-btn small ef-back" href="index.html" aria-label="返回首页">‹</a>
+    <span class="mobile-brand"><small>E-book Reader</small>电子书</span>
+    <button class="ef-btn small theme-toggle-mobile" type="button" data-theme-toggle aria-label="切换深浅色"><span class="theme-glyph" aria-hidden="true">◐</span><span data-theme-label>深浅</span></button>
+  </header>
+
+  <div class="reading-shell ebook-shell">
+    <nav class="ef-rail" aria-label="主导航">
+      <a class="brand rail-brand" href="index.html">
+        <strong>新高考日语知识总结</strong>
+        <span>Japanese / Archive</span>
+      </a>
+      <a href="index.html"><small>Home</small>首页</a>
+      <a href="日语语法分类.html"><small>Grammar</small>语法查询</a>
+      <a href="电子书.html" aria-current="page"><small>Reader</small>电子书</a>
+      <div class="rail-theme">
+        <button class="ef-btn small" type="button" data-theme-toggle><span class="theme-glyph" aria-hidden="true">◐</span><span data-theme-label>深色模式</span></button>
+      </div>
+    </nav>
+
+    <main class="ebook-layout" id="main">
+      <section class="ebook-reader" id="ebookReader" aria-labelledby="pageTitle">
+        <header class="ebook-head">
+          <div class="ebook-head__copy">
+            <p class="ef-eyebrow slash">E-book Reader / Public Edition</p>
+            <p class="ef-crumb ef-field"><a href="index.html">首页</a><span>电子书</span></p>
+            <div class="ebook-head__meta">
+              <span class="ef-tag">PDF.js</span>
+              <span class="ef-state">已开放</span>
+              <span class="ef-kv"><span>扫描件</span><span>238 页</span></span>
+            </div>
+            <h1 id="pageTitle">新高考日语<br><span>知识总结与练习</span></h1>
+            <p class="ebook-head__sub">按印刷书页阅读原始教材。语法查询中的“查看教材原页”会直接定位到这里，并保留当前书页链接。</p>
+            <ul class="ef-facts ebook-head__facts ef-field">
+              <li>238 个 PDF 页面</li>
+              <li>234 个印刷书页</li>
+              <li>13 个语法分类</li>
+              <li>印刷页 + 4 = PDF 页</li>
+            </ul>
+          </div>
+          <div class="ebook-head__mark" aria-hidden="true">
+            <span>BOOK</span>
+            <b>01</b>
+            <small>SCAN / READ</small>
+          </div>
+        </header>
+
+        <section class="ebook-workbench" aria-label="PDF 阅读器">
+          <div class="reader-toolbar">
+            <div class="reader-toolbar__group reader-page-nav">
+              <button class="ef-btn small reader-step" id="prevPage" type="button" aria-label="上一页"><span aria-hidden="true">‹</span><span class="reader-btn-label">上一页</span></button>
+              <form class="reader-page-form" id="pageForm" aria-label="按印刷书页定位">
+                <label for="bookPageInput">书页</label>
+                <input id="bookPageInput" name="bookPage" type="number" inputmode="numeric" min="1" max="234" step="1" value="1" aria-describedby="bookPageTotal">
+                <span id="bookPageTotal" class="reader-page-total">/ 234</span>
+                <button class="ef-btn small go" type="submit">定位</button>
+              </form>
+              <button class="ef-btn small reader-step" id="nextPage" type="button" aria-label="下一页"><span class="reader-btn-label">下一页</span><span aria-hidden="true">›</span></button>
+            </div>
+
+            <div class="reader-toolbar__group reader-zoom" role="group" aria-label="缩放">
+              <button class="ef-btn small" type="button" data-zoom="out" aria-label="缩小">−</button>
+              <button class="reader-zoom__value" type="button" data-zoom="reset" aria-label="恢复适宽显示"><span id="zoomValue">适宽</span></button>
+              <button class="ef-btn small" type="button" data-zoom="in" aria-label="放大">＋</button>
+            </div>
+
+            <div class="reader-toolbar__group reader-view-actions">
+              <button class="ef-btn small reader-preload-trigger" type="button" data-open-drawer="preloadDrawer">预加载</button>
+              <button class="ef-btn small reader-toc-trigger" type="button" data-open-drawer="tocDrawer">目录</button>
+              <button class="ef-btn small" id="fullscreenToggle" type="button"><span aria-hidden="true">⛶</span><span class="reader-btn-label">全屏</span></button>
+            </div>
+          </div>
+
+          <div class="reader-scrubber-wrap">
+            <label class="sr-only" for="pageScrubber">拖动切换 PDF 页面</label>
+            <input id="pageScrubber" type="range" min="1" max="238" step="1" value="5">
+            <div class="reader-scrubber-meta ef-field">
+              <span>PDF 1</span>
+              <span id="scrubberReadout">PDF 5 / 238</span>
+              <span>PDF 238</span>
+            </div>
+          </div>
+
+          <div class="reader-stage" id="readerStage" tabindex="0" aria-label="电子书页面显示区">
+            <div class="reader-stage__topline">
+              <p class="ef-field" id="stageLocation">BOOK P.001 / PDF 005</p>
+              <p class="ef-field">SCAN / A4 / 300 DPI SOURCE</p>
+            </div>
+
+            <div class="reader-canvas-shell">
+              <canvas id="pdfCanvas" aria-label="电子书当前页面"></canvas>
+              <div class="reader-loading" id="readerLoading" role="status">
+                <span class="reader-loading__bar" aria-hidden="true"></span>
+                <span id="loadingText">正在准备阅读器…</span>
+              </div>
+              <div class="reader-error" id="readerError" hidden>
+                <span class="ef-state is-alert">读取失败</span>
+                <h2> PDF 未能载入</h2>
+                <p id="readerErrorText">请检查 PDF 地址，或在本地启动 HTTP 服务后重试。</p>
+                <p class="reader-error__hint">若文件位于华为云 OBS，还需要允许当前网站跨域读取，并支持 Range 请求。</p>
+                <button class="ef-btn go" id="retryPdf" type="button">重新载入</button>
+              </div>
+            </div>
+
+            <p class="reader-status" id="readerStatus" aria-live="polite"></p>
+          </div>
+
+          <div class="reader-footbar">
+            <p><strong>键盘：</strong>← / → 翻页，Page Up / Page Down 翻页。</p>
+            <button class="ef-btn small" id="jumpToc" type="button">回到前置目录</button>
+          </div>
+        </section>
+      </section>
+
+      <aside class="ebook-margin" aria-label="电子书页码与目录">
+        <h2>Current / 当前页</h2>
+        <div class="ebook-page-card">
+          <p class="ebook-page-card__label">PRINTED PAGE</p>
+          <p class="ebook-page-card__number" id="bookPageReadout">1</p>
+          <dl>
+            <div><dt>PDF 序号</dt><dd id="pdfPageReadout">5 / 238</dd></div>
+            <div><dt>映射规则</dt><dd>书页 + 4</dd></div>
+            <div><dt>状态</dt><dd id="renderStateReadout">准备中</dd></div>
+          </dl>
+        </div>
+
+        <h2>Settings / 页面预加载</h2>
+        <div class="ebook-preload-panel">
+          <div class="preload-window-row">
+            <span>当前窗口</span>
+            <strong data-preload-window>PDF 2–10</strong>
+          </div>
+          <label class="preload-control" for="preloadBeforeAside">
+            <span>前置页面 <output for="preloadBeforeAside" data-preload-output="before">3</output></span>
+            <input id="preloadBeforeAside" data-preload-input="before" type="range" min="0" max="10" step="1" value="3">
+          </label>
+          <label class="preload-control" for="preloadAfterAside">
+            <span>后置页面 <output for="preloadAfterAside" data-preload-output="after">5</output></span>
+            <input id="preloadAfterAside" data-preload-input="after" type="range" min="0" max="10" step="1" value="5">
+          </label>
+          <div class="preload-actions">
+            <span class="preload-status" data-preload-status>等待当前页渲染…</span>
+            <button class="ef-btn small" type="button" data-reset-preload>恢复默认</button>
+          </div>
+        </div>
+
+        <h2>Index / 分类起点</h2>
+        <div class="ebook-outline" id="chapterOutline"></div>
+
+        <h2>Bridge / 双向查询</h2>
+        <div class="ebook-bridge">
+          <p>从页码回到语法索引，或直接搜索词条和例句。</p>
+          <a class="ef-btn small go" href="日语语法分类.html">打开语法查询</a>
+          <a class="ef-btn small ebook-download-link" id="downloadPdfLink" href="https://wwbfh.lanzoul.com/i3rtV4jpwphi" target="_blank" rel="noopener noreferrer">网盘下载</a>
+        </div>
+
+        <h2>Source / 来源</h2>
+        <div class="ebook-note">
+          <strong>《新高考日语知识总结与练习》</strong>
+          <p>扫描原文件没有文字层和 PDF 书签，因此阅读器采用逐页图像渲染；页码映射按正文首页、末尾练习页与索引页核对。</p>
+          <a href="assets/licenses/pdfjs-LICENSE.txt">PDF.js · Apache 2.0</a>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <dialog class="ef-drawer ebook-drawer" id="tocDrawer" aria-labelledby="tocDrawerTitle">
+    <div class="body">
+      <div class="grab" aria-hidden="true"></div>
+      <header>
+        <p class="ef-eyebrow slash">Contents / Page Map</p>
+        <h2 id="tocDrawerTitle">书页目录</h2>
+      </header>
+      <div class="ebook-drawer__body">
+        <p>按印刷页码定位。前置 4 页目录不参与书页编号，可从工具栏的“回到前置目录”进入。</p>
+        <div class="ebook-drawer__list" id="tocDrawerOutline"></div>
+        <p class="ef-actions">
+          <button class="ef-btn go" type="button" data-close-drawer>返回阅读</button>
+          <button class="ef-btn" type="button" data-close-drawer>取消</button>
+        </p>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="ef-drawer ebook-drawer" id="preloadDrawer" aria-labelledby="preloadDrawerTitle">
+    <div class="body">
+      <div class="grab" aria-hidden="true"></div>
+      <header>
+        <p class="ef-eyebrow slash">Settings / Preload Window</p>
+        <h2 id="preloadDrawerTitle">页面预加载</h2>
+      </header>
+      <div class="ebook-drawer__body">
+        <p>围绕当前 PDF 页面提前准备内容数据。当前页始终优先显示，预加载不会主动下载整本教材。</p>
+        <div class="ebook-preload-panel is-drawer">
+          <div class="preload-window-row">
+            <span>当前窗口</span>
+            <strong data-preload-window>PDF 2–10</strong>
+          </div>
+          <label class="preload-control" for="preloadBeforeDrawer">
+            <span>前置页面 <output for="preloadBeforeDrawer" data-preload-output="before">3</output></span>
+            <input id="preloadBeforeDrawer" data-preload-input="before" type="range" min="0" max="10" step="1" value="3">
+          </label>
+          <label class="preload-control" for="preloadAfterDrawer">
+            <span>后置页面 <output for="preloadAfterDrawer" data-preload-output="after">5</output></span>
+            <input id="preloadAfterDrawer" data-preload-input="after" type="range" min="0" max="10" step="1" value="5">
+          </label>
+          <div class="preload-actions">
+            <span class="preload-status" data-preload-status aria-live="polite">等待当前页渲染…</span>
+            <button class="ef-btn small" type="button" data-reset-preload>恢复默认</button>
+          </div>
+        </div>
+        <p class="ef-actions">
+          <button class="ef-btn go" type="button" data-close-drawer>完成</button>
+        </p>
+      </div>
+    </div>
+  </dialog>
+
+  <nav class="ef-tabbar site-tabbar" aria-label="移动端主导航">
+    <a href="index.html"><small>Home</small>首页</a>
+    <a href="日语语法分类.html"><small>Grammar</small>语法</a>
+    <a href="电子书.html" aria-current="page"><small>Reader</small>电子书</a>
+  </nav>
+
+  <script src="assets/ebook-data.js?v=94454faf0215" defer></script>
+  <script src="assets/site.js?v=ddb94601bd63" defer></script>
+  <script type="module" src="assets/ebook.js?v=002fce1a4d82"></script>
+</body>
+</html>
+

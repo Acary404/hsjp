@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>新高考日语知识总结｜语法查询</title>
-  <meta name="description" content="《新高考日语知识总结与练习》公开语法查询站：按章节、词条和例句检索 370 条日语语法。">
+  <meta name="description" content="《新高考日语知识总结与练习》公开学习站：查询 370 条日语语法，并按印刷页码阅读原教材 PDF。">
   <meta name="theme-color" content="#f4f4f2" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#191919" media="(prefers-color-scheme: dark)">
   <script>
@@ -13,8 +13,9 @@
       document.documentElement.dataset.theme = saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
     } catch {}
   </script>
-  <link rel="stylesheet" href="assets/endfield.css">
-  <link rel="stylesheet" href="assets/site.css">
+  <link rel="icon" href="assets/favicon.svg?v=c65a484b8dcc" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/endfield.css?v=16692b10b124">
+  <link rel="stylesheet" href="assets/site.css?v=536fc5c8eb03">
 </head>
 <body class="ef ef-contours home-page">
   <a class="skip-link" href="#main">跳到主要内容</a>
@@ -28,7 +29,7 @@
     <nav class="home-nav__links" aria-label="主导航">
       <a href="index.html" aria-current="page">首页</a>
       <a href="日语语法分类.html">语法查询</a>
-      <span aria-disabled="true">电子书 · 筹备中</span>
+      <a href="电子书.html">电子书</a>
     </nav>
     <button class="ef-btn small site-theme-toggle" type="button" data-theme-toggle>
       <span class="theme-glyph" aria-hidden="true">◐</span><span data-theme-label>深色模式</span>
@@ -49,7 +50,7 @@
           <span class="hollow ef-in-drive" style="animation-delay:140ms" aria-hidden="true">知识总结</span>
         </h1>
         <p class="home-hero__marker"><span class="ef-marker ef-in-stroke">面向所有人的日语语法查询入口</span></p>
-        <p class="home-hero__brief">按章节与小节整理语法，支持词条、正文和例句搜索。把教材式笔记变成一套清晰的公开索引，方便随时定位、阅读和复查。</p>
+        <p class="home-hero__brief">按章节与小节整理语法，支持词条、正文和例句搜索；也可以沿印刷页码翻阅原教材，并在语法解释与书页之间双向定位。</p>
         <p class="ef-actions" style="margin-top:1.35rem">
           <a class="ef-btn go" href="日语语法分类.html">进入语法查询 <span class="sub">370 条</span></a>
           <a class="ef-btn" href="#portals">查看两个入口</a>
@@ -128,7 +129,7 @@
           <p class="ef-eyebrow slash">Main Entries / 两个入口</p>
           <h2 id="portalTitle">从两条路径开始</h2>
         </div>
-        <p>语法查询已经开放；电子书将作为完整的阅读器单独建设，目前只保留入口状态，不放置无效链接。</p>
+        <p>语法查询与电子书均已开放。查询页负责快速定位知识，阅读器负责回看原始版面，两者通过印刷页码连接。</p>
       </div>
 
       <div class="portal-grid site-wide">
@@ -151,19 +152,19 @@
           </div>
         </a>
 
-        <section class="ef-panel portal portal--soon" aria-labelledby="ebookTitle">
+        <a class="ef-panel portal portal--reader" href="电子书.html" aria-labelledby="ebookTitle">
           <div class="portal__topline">
             <span class="portal__no" aria-hidden="true">02</span>
-            <span class="portal__index"><span class="ef-state is-draft">筹备中</span><span class="ef-field">NEXT / READER</span></span>
+            <span class="portal__index"><strong>已开放</strong><span class="ef-field">OPEN / READER</span></span>
           </div>
           <div class="portal__body">
             <p class="ef-eyebrow slash portal__eyebrow">E-book Reader</p>
             <h3 class="portal__title" id="ebookTitle">电子书</h3>
-            <p class="portal__desc">计划提供接近纸质教材的连续阅读体验，并与语法条目互相跳转。当前版本暂不开放，因此这里不使用可点击样式。</p>
-            <button class="portal__action" type="button" disabled>正在筹备</button>
+            <p class="portal__desc">沿 238 个 PDF 页面阅读原始教材，支持印刷书页定位、缩放、全屏与语法分类跳转。扫描件按页加载，不必一次下载完整内容。</p>
+            <span class="portal__action">打开电子书</span>
           </div>
-          <span class="portal-stamp ef-state is-draft">COMING SOON</span>
-        </section>
+          <span class="portal-stamp ef-state">PDF / READY</span>
+        </a>
       </div>
     </section>
 
@@ -192,6 +193,7 @@
     <span>内容来源：《新高考日语知识总结与练习》｜仅供学习与查询</span>
     <nav class="footer-links" aria-label="页脚链接">
       <a href="日语语法分类.html">语法查询</a>
+      <a href="电子书.html">电子书</a>
       <a href="assets/licenses/Saira-OFL.txt">Saira 字体许可</a>
       <a href="assets/licenses/endfield-ui-LICENSE.txt">界面规范许可</a>
     </nav>
@@ -200,9 +202,10 @@
   <nav class="ef-tabbar site-tabbar" aria-label="移动端主导航">
     <a href="index.html" aria-current="page"><small>Home</small>首页</a>
     <a href="日语语法分类.html"><small>Grammar</small>语法</a>
-    <span class="is-disabled" aria-disabled="true"><small>Reader</small>电子书</span>
+    <a href="电子书.html"><small>Reader</small>电子书</a>
   </nav>
 
-  <script src="assets/site.js" defer></script>
+  <script src="assets/site.js?v=ddb94601bd63" defer></script>
 </body>
 </html>
+
