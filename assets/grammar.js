@@ -1,19 +1,44 @@
-/* Public grammar index: filtering, search, formatting and accessible disclosure. */
+/* Public grammar index: filtering, romaji chapter URLs, lazy rendering, collapsible examples. */
 (function () {
   'use strict';
 
   const DATA = window.GRAMMAR_DATA || [];
+  const SITE = window.NKGJ_SITE;
   const CIRCLE = /[①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳]/;
   const HEADING = /^(?:[一二三四五六七八九十百]+、|◆|[A-ZＡ-Ｚ][.．]|\d+[.．](?!\d))/;
   const RULE = /^(接续|用法|意义|注意|注|区别|比较|说明|构成|结构|变化|活用)([：:])/;
-  const VALID_SCOPES = new Set(['all', 'name', 'examples']);
+
+  const CHAPTER_ROMAJI = Object.freeze({
+    '助词': 'jyoshi',
+    '动词': 'doushi',
+    '形容词': 'keiyoushi',
+    '副词': 'fukushi',
+    '连词': 'setsuzokushi',
+    '助动词': 'jyodoushi',
+    '连体词': 'rentaishi',
+    '名词': 'meishi',
+    '外来语': 'gairaigo',
+    '敬体与敬语': 'keigo',
+    '句型': 'bunkei',
+    '感叹词': 'kandoushi',
+    '日常交际表达': 'kaiwa',
+  });
+  const ROMAJI_TO_CHAPTER = Object.freeze(
+    Object.fromEntries(Object.entries(CHAPTER_ROMAJI).map(([zh, slug]) => [slug, zh]))
+  );
 
   const categories = [];
   const byId = new Map();
   let displayNo = 1;
   for (let c = 0; c < DATA.length; c += 1) {
     const source = DATA[c];
-    const category = { index: c + 1, name: source.category, sections: [], count: 0 };
+    const category = {
+      index: c + 1,
+      name: source.category,
+      slug: CHAPTER_ROMAJI[source.category] || source.category,
+      sections: [],
+      count: 0,
+    };
     for (const sourceSection of source.sections || []) {
       const sectionName = String(sourceSection.section || '').trim() || '综合句型';
       const section = { name: sectionName, items: [] };
@@ -31,12 +56,24 @@
   const allItems = Array.from(byId.values());
   const total = allItems.length;
   const params = new URLSearchParams(window.location.search);
-  const initialChapter = params.get('chapter') || '';
+
+  function resolveChapterParam(raw) {
+    const trimmed = String(raw || '').trim();
+    if (!trimmed) return '';
+    if (categories.some((c) => c.name === trimmed)) return trimmed;
+    const mapped = ROMAJI_TO_CHAPTER[trimmed.toLowerCase()];
+    if (mapped && categories.some((c) => c.name === mapped)) return mapped;
+    return '';
+  }
+
+  const initialScope = params.get('scope') || '';
   const state = {
     q: (params.get('q') || '').slice(0, 160),
-    scope: VALID_SCOPES.has(params.get('scope')) ? params.get('scope') : 'all',
-    chapter: categories.some((category) => category.name === initialChapter) ? initialChapter : '',
+    scopeName: initialScope === 'examples' ? false : true,
+    scopeExamples: initialScope === 'name' ? false : true,
+    chapter: resolveChapterParam(params.get('chapter')),
     openId: null,
+    collapseExamples: SITE ? SITE.getCollapseExamples() : (localStorage.getItem('nkgj-collapse-examples-v1') === 'true'),
   };
 
   const els = {
@@ -44,11 +81,18 @@
     clear: document.getElementById('clearSearch'),
     count: document.getElementById('resultCount'),
     results: document.getElementById('grammarResults'),
-    scopeInputs: Array.from(document.querySelectorAll('input[name="searchScope"]')),
+    scopeToggle: document.getElementById('searchScopeToggle'),
+    scopeMenu: document.getElementById('searchScopeMenu'),
+    scopeHint: document.getElementById('searchScopeHint'),
+    scopeCheckboxes: Array.from(document.querySelectorAll('input[name="searchField"]')),
     chipContainers: Array.from(document.querySelectorAll('[data-filter-chips]')),
     filterButtons: Array.from(document.querySelectorAll('[data-open-drawer="filterDrawer"]')),
+    filterDrawer: document.getElementById('filterDrawer'),
+    filterCancel: document.getElementById('filterDrawerCancel'),
     drawerCount: document.getElementById('drawerResultCount'),
   };
+
+  let chapterBeforeDrawer = null;
 
   function escapeHtml(value) {
     return String(value ?? '').replace(/[&<>"']/g, (char) => ({
@@ -62,7 +106,7 @@
 
   function ebookHref(bookPage) {
     const page = Number(bookPage);
-    return Number.isFinite(page) ? `电子书.html?bookPage=${page}` : '电子书.html';
+    return Number.isFinite(page) ? `Ebook.html?bookPage=${page}` : 'Ebook.html';
   }
 
   function terms() {
@@ -78,91 +122,198 @@
   function highlightText(value, queryTerms = terms()) {
     const text = String(value ?? '');
     if (!queryTerms.length) return escapeHtml(text);
-    const regex = new RegExp(`(${queryTerms.map(escapeRegExp).join('|')})`, 'gi');
+    const uniqueSorted = Array.from(new Set(queryTerms)).sort((a, b) => b.length - a.length);
+    const regex = new RegExp(`(${uniqueSorted.map(escapeRegExp).join('|')})`, 'gi');
+    const lookup = new Set(uniqueSorted);
     return text.split(regex).map((part) => {
       if (!part) return '';
-      const normalized = part.toLowerCase();
-      return queryTerms.includes(normalized) ? `<mark>${escapeHtml(part)}</mark>` : escapeHtml(part);
+      return lookup.has(part.toLowerCase()) ? `<mark>${escapeHtml(part)}</mark>` : escapeHtml(part);
     }).join('');
   }
 
   function isExampleLine(line) {
     const trimmed = line.trim();
-    return CIRCLE.test(trimmed.slice(0, 3)) || trimmed.includes(' / ') || trimmed.includes('／') || /^(例句?|例)[：:]/.test(trimmed);
+    return CIRCLE.test(trimmed.slice(0, 3))
+      || trimmed.includes(' / ')
+      || trimmed.includes('／')
+      || /^(例句?|例)[：:]/.test(trimmed)
+      || trimmed.startsWith('—');
   }
 
   function exampleLines(detail) {
     return String(detail || '').split('\n').filter(isExampleLine);
   }
 
+  function currentScopeMode() {
+    if (state.scopeName && state.scopeExamples) return 'all';
+    if (state.scopeName) return 'name';
+    return 'examples';
+  }
+
   function matchesItem(item, queryTerms) {
     if (!queryTerms.length) return true;
-    if (state.scope === 'name') return matchesTerms(item.name, queryTerms);
-    if (state.scope === 'examples') return matchesTerms(exampleLines(item.detail).join('\n'), queryTerms);
+    const mode = currentScopeMode();
+    if (mode === 'name') return matchesTerms(item.name, queryTerms);
+    if (mode === 'examples') return matchesTerms(exampleLines(item.detail).join('\n'), queryTerms);
     return matchesTerms(`${item.name}\n${item.detail}`, queryTerms);
   }
 
-  function filterLine(line, queryTerms, keyLine) {
-    const trimmed = line.trim();
-    if (!trimmed) return '';
-
-    if (isExampleLine(trimmed)) {
-      const match = trimmed.match(/^([①-⑳])(.*)$/);
-      const number = match ? match[1] : '例';
-      const body = match ? match[2].trim() : trimmed.replace(/^例句?[：:]\s*/, '');
-      let splitAt = body.indexOf(' / ');
-      let separator = ' / ';
-      if (splitAt < 0 && body.includes('／')) {
-        splitAt = body.indexOf('／');
-        separator = '／';
-      }
-      const jp = splitAt >= 0 ? body.slice(0, splitAt) : body;
-      const zh = splitAt >= 0 ? body.slice(splitAt + separator.length) : '';
-      return `<p class="grammar-example"><span class="example-no" aria-hidden="true">${escapeHtml(number)}</span><span class="example-copy"><strong class="example-jp">${highlightText(jp, queryTerms)}</strong>${zh ? `<span class="example-zh">${escapeHtml(separator)}${highlightText(zh, queryTerms)}</span>` : ''}</span></p>`;
+  function formatExampleLine(trimmed, queryTerms) {
+    const match = trimmed.match(/^([①-⑳])(.*)$/);
+    const number = match ? match[1] : (trimmed.startsWith('—') ? '答' : '例');
+    const body = match
+      ? match[2].trim()
+      : trimmed.replace(/^例句?[：:]\s*/, '').replace(/^—\s*/, '');
+    let splitAt = body.indexOf(' / ');
+    let separator = ' / ';
+    if (splitAt < 0 && body.includes('／')) {
+      splitAt = body.indexOf('／');
+      separator = '／';
     }
+    const jp = splitAt >= 0 ? body.slice(0, splitAt) : body;
+    const zh = splitAt >= 0 ? body.slice(splitAt + separator.length) : '';
+    return `<p class="grammar-example"><span class="example-no" aria-hidden="true">${escapeHtml(number)}</span><span class="example-copy"><strong class="example-jp">${highlightText(jp, queryTerms)}</strong>${zh ? `<span class="example-zh">${escapeHtml(separator)}${highlightText(zh, queryTerms)}</span>` : ''}</span></p>`;
+  }
 
+  function formatExplainLine(trimmed, queryTerms, keyLine) {
     if (trimmed.length < 110 && HEADING.test(trimmed)) {
       return `<h4 class="grammar-subhead">${highlightText(trimmed, queryTerms)}</h4>`;
     }
-
     const rule = trimmed.match(RULE);
     if (rule) {
       const rest = trimmed.slice(rule[0].length).trim();
       return `<p class="grammar-rule"><span class="rule-label">${escapeHtml(rule[1])}</span>${highlightText(rest, queryTerms)}</p>`;
     }
-
     let body = highlightText(trimmed, queryTerms);
     if (keyLine) {
-      const source = trimmed;
-      const stop = source.search(/[。！？!?]/);
-      if (stop > 0 && stop < source.length - 1) {
-        const first = source.slice(0, stop + 1);
-        const rest = source.slice(stop + 1);
+      const stop = trimmed.search(/[。！？!?]/);
+      if (stop > 0 && stop < trimmed.length - 1) {
+        const first = trimmed.slice(0, stop + 1);
+        const rest = trimmed.slice(stop + 1);
         body = `<span class="focus-stroke">${highlightText(first, queryTerms)}</span>${highlightText(rest, queryTerms)}`;
-      } else if (source.length <= 220) {
+      } else if (trimmed.length <= 220) {
         body = `<span class="focus-stroke">${body}</span>`;
       }
     }
     return `<p class="grammar-text">${body}</p>`;
   }
 
+  function groupDetailBlocks(detail) {
+    const lines = String(detail || '').split('\n').map((l) => l.trim()).filter(Boolean);
+    const groups = [];
+    let current = { explain: [], examples: [] };
+    for (const line of lines) {
+      if (isExampleLine(line)) {
+        current.examples.push(line);
+      } else {
+        if (current.examples.length) {
+          groups.push(current);
+          current = { explain: [], examples: [] };
+        }
+        current.explain.push(line);
+      }
+    }
+    if (current.explain.length || current.examples.length) {
+      groups.push(current);
+    }
+    return groups;
+  }
+
   function renderDetail(item) {
     const queryTerms = terms();
-    const lines = String(item.detail || '').split('\n');
+    const groups = groupDetailBlocks(item.detail);
+    const collapseMode = state.collapseExamples;
     let keyLineUsed = false;
     const html = [];
-    for (const line of lines) {
-      const trimmed = line.trim();
-      if (!trimmed) continue;
-      const firstPossibleKey = !keyLineUsed && !isExampleLine(trimmed) && !RULE.test(trimmed) && !(trimmed.length < 110 && HEADING.test(trimmed)) && !/^[（(]\d+[）)]/.test(trimmed);
-      const block = filterLine(line, queryTerms, firstPossibleKey);
-      if (firstPossibleKey) keyLineUsed = true;
-      if (block) html.push(block);
-    }
+
+    groups.forEach((group, groupIndex) => {
+      const hasExamples = group.examples.length > 0;
+      const groupId = `eg-${item.id}-${groupIndex}`;
+      const groupExampleText = group.examples.join('\n').toLowerCase();
+      const matchedInExamples = hasExamples && queryTerms.length > 0 && queryTerms.some((term) => groupExampleText.includes(term));
+      const startOpen = !collapseMode || matchedInExamples;
+
+      if (group.explain.length) {
+        const explainHtml = [];
+        for (const trimmed of group.explain) {
+          const firstPossibleKey = !keyLineUsed
+            && !RULE.test(trimmed)
+            && !(trimmed.length < 110 && HEADING.test(trimmed))
+            && !/^[（(]\d+[）)]/.test(trimmed);
+          explainHtml.push(formatExplainLine(trimmed, queryTerms, firstPossibleKey));
+          if (firstPossibleKey) keyLineUsed = true;
+        }
+        if (collapseMode && hasExamples) {
+          html.push(
+            `<div class="grammar-explain-block is-collapsible" role="button" tabindex="0" data-toggle-examples="${groupId}" aria-expanded="${startOpen}" aria-controls="${groupId}">`
+            + explainHtml.join('')
+            + `<span class="example-fold-badge" aria-hidden="true">${startOpen ? '收起例句 ▴' : `例句 (${group.examples.length}) ▾`}</span>`
+            + `</div>`
+          );
+        } else {
+          html.push(`<div class="grammar-explain-block">${explainHtml.join('')}</div>`);
+        }
+      } else if (collapseMode && hasExamples) {
+        html.push(
+          `<button class="grammar-examples-stub" type="button" data-toggle-examples="${groupId}" aria-expanded="${startOpen}" aria-controls="${groupId}">`
+          + `<span>${startOpen ? '收起例句 ▴' : `展开例句 (${group.examples.length} 条) ▾`}</span>`
+          + `</button>`
+        );
+      }
+
+      if (hasExamples) {
+        const examplesHtml = group.examples.map((line) => formatExampleLine(line, queryTerms)).join('');
+        html.push(
+          `<div class="grammar-examples-group" id="${groupId}" data-example-count="${group.examples.length}"${startOpen ? '' : ' hidden'}>${examplesHtml}</div>`
+        );
+      }
+    });
+
     const sourceNote = item.bookPageNote
       ? `<p class="source-note"><strong>来源说明 / </strong>${escapeHtml(item.bookPageNote)}</p>`
       : '';
-    return `<div class="grammar-detail__inner"><div class="grammar-prose">${html.join('')}</div><p class="grammar-source"><span class="ef-tag">书 p.${escapeHtml(item.bookPage)}</span><span>${escapeHtml(item.category)} / ${escapeHtml(item.section)}</span><a class="grammar-source__link" href="${ebookHref(item.bookPage)}">查看教材原页 <span aria-hidden="true">→</span></a></p>${sourceNote}</div>`;
+
+    return `<div class="grammar-detail__inner">`
+      + `<div class="grammar-prose">${html.join('')}</div>`
+      + `<div class="grammar-source">`
+      +   `<div class="grammar-source__left">`
+      +     `<span class="ef-tag">书 p.${escapeHtml(item.bookPage)}</span>`
+      +     `<a class="grammar-source__link" href="${ebookHref(item.bookPage)}">查看教材原页 <span aria-hidden="true">→</span></a>`
+      +     `<span class="grammar-source__path">${escapeHtml(item.category)} / ${escapeHtml(item.section)}</span>`
+      +   `</div>`
+      +   `<button class="ef-btn small grammar-source__collapse" type="button" data-collapse-item="${item.id}">收起 <span aria-hidden="true">↑</span></button>`
+      + `</div>`
+      + `${sourceNote}`
+      + `</div>`;
+  }
+
+  function syncScopeUI(customHint) {
+    els.scopeCheckboxes.forEach((cb) => {
+      if (cb.value === 'name') cb.checked = state.scopeName;
+      if (cb.value === 'examples') cb.checked = state.scopeExamples;
+    });
+    const mode = currentScopeMode();
+    if (els.scopeToggle) {
+      els.scopeToggle.classList.toggle('is-filtered', mode !== 'all');
+    }
+    if (els.scopeHint) {
+      if (customHint) {
+        els.scopeHint.textContent = customHint;
+        els.scopeHint.classList.add('is-warn');
+      } else {
+        els.scopeHint.classList.remove('is-warn');
+        if (mode === 'all') els.scopeHint.textContent = '默认全选：搜索全部内容';
+        else if (mode === 'name') els.scopeHint.textContent = '仅搜索：语法名称';
+        else els.scopeHint.textContent = '仅搜索：例句';
+      }
+    }
+  }
+
+  function setScopeMenuOpen(open) {
+    if (!els.scopeMenu || !els.scopeToggle) return;
+    els.scopeMenu.hidden = !open;
+    els.scopeToggle.setAttribute('aria-expanded', String(open));
+    if (open) syncScopeUI();
   }
 
   function renderFilterButtons() {
@@ -178,6 +329,19 @@
       const label = button.querySelector('[data-filter-label]');
       if (label) label.textContent = state.chapter ? `筛选 · ${activeChapter}` : '筛选章节';
     });
+  }
+
+  function ensureDetailRendered(itemNode, id) {
+    const detail = itemNode.querySelector('.grammar-detail');
+    if (!detail) return null;
+    if (!detail.dataset.rendered) {
+      const itemData = byId.get(Number(id));
+      if (itemData) {
+        detail.innerHTML = renderDetail(itemData);
+        detail.dataset.rendered = '1';
+      }
+    }
+    return detail;
   }
 
   function render() {
@@ -197,9 +361,9 @@
     }
 
     renderFilterButtons();
+    syncScopeUI();
     els.search.value = state.q;
     els.clear.hidden = !state.q;
-    els.scopeInputs.forEach((input) => { input.checked = input.value === state.scope; });
     els.count.innerHTML = `命中 <strong>${visibleCount}</strong> 条 / 全站 ${total} 条`;
     if (els.drawerCount) els.drawerCount.textContent = `${visibleCount} 条`;
     els.filterButtons.forEach((button) => {
@@ -207,7 +371,7 @@
     });
 
     if (!visibleCount) {
-      els.results.innerHTML = `<div class="no-results"><strong>没有找到匹配的语法</strong><p>可以试试更短的日文或中文关键词，或者清除章节筛选后重新查询。</p><button class="ef-btn go" type="button" data-reset-all>清除全部条件</button></div>`;
+      els.results.innerHTML = `<div class="no-results"><strong>没有找到匹配的语法</strong><p>可以试试更短的日文或中文关键词，或者清除章节与搜索范围限制后重新查询。</p><button class="ef-btn go" type="button" data-reset-all>清除全部条件</button></div>`;
       updateURL();
       return;
     }
@@ -224,7 +388,7 @@
 <span class="grammar-entry-page">书 p.${escapeHtml(item.bookPage)}</span>
 <span class="grammar-toggle">详情</span>
 </button>
-<div class="grammar-detail" id="grammar-detail-${item.id}" hidden>${renderDetail(item)}</div>
+<div class="grammar-detail" id="grammar-detail-${item.id}" hidden></div>
 </li>`;
         }).join('');
         return `<section class="grammar-section"><header class="grammar-section-head"><h3>${escapeHtml(section.name)}</h3><span>${section.items.length} 条</span></header><ol class="grammar-items">${itemsHtml}</ol></section>`;
@@ -244,62 +408,94 @@
     updateURL();
   }
 
+  function closeItemNode(item) {
+    item.classList.remove('is-open');
+    const button = item.querySelector('[data-toggle-item]');
+    const detail = item.querySelector('.grammar-detail');
+    if (button) button.setAttribute('aria-expanded', 'false');
+    if (button && button.querySelector('.grammar-toggle')) button.querySelector('.grammar-toggle').textContent = '详情';
+    if (detail) detail.hidden = true;
+  }
+
   function closeAllDetails() {
-    els.results.querySelectorAll('.grammar-item.is-open').forEach((item) => {
-      item.classList.remove('is-open');
-      const button = item.querySelector('[data-toggle-item]');
-      const detail = item.querySelector('.grammar-detail');
-      if (button) button.setAttribute('aria-expanded', 'false');
-      if (button && button.querySelector('.grammar-toggle')) button.querySelector('.grammar-toggle').textContent = '详情';
-      if (detail) detail.hidden = true;
-    });
+    els.results.querySelectorAll('.grammar-item.is-open').forEach(closeItemNode);
   }
 
   function openDetail(id) {
     const item = els.results.querySelector(`[data-item-id="${id}"]`);
     if (!item) return;
     closeAllDetails();
+    const detail = ensureDetailRendered(item, id);
     item.classList.add('is-open');
     const button = item.querySelector('[data-toggle-item]');
-    const detail = item.querySelector('.grammar-detail');
     if (button) button.setAttribute('aria-expanded', 'true');
     if (button && button.querySelector('.grammar-toggle')) button.querySelector('.grammar-toggle').textContent = '收起';
     if (detail) detail.hidden = false;
     state.openId = Number(id);
   }
 
+  function collapseDetail(id, scrollIfNeeded = false) {
+    const item = els.results.querySelector(`[data-item-id="${id}"]`);
+    if (!item) return;
+    closeItemNode(item);
+    state.openId = null;
+    if (scrollIfNeeded) {
+      const button = item.querySelector('[data-toggle-item]');
+      if (button) {
+        const rect = button.getBoundingClientRect();
+        if (rect.top < 72 || rect.top > window.innerHeight - 80) {
+          button.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+        button.focus({ preventScroll: true });
+      }
+    }
+  }
+
   function toggleDetail(id) {
     const item = els.results.querySelector(`[data-item-id="${id}"]`);
     if (!item) return;
     if (item.classList.contains('is-open')) {
-      item.classList.remove('is-open');
-      const button = item.querySelector('[data-toggle-item]');
-      const detail = item.querySelector('.grammar-detail');
-      if (button) button.setAttribute('aria-expanded', 'false');
-      if (button && button.querySelector('.grammar-toggle')) button.querySelector('.grammar-toggle').textContent = '详情';
-      if (detail) detail.hidden = true;
-      state.openId = null;
+      collapseDetail(id, false);
     } else {
       openDetail(id);
+    }
+  }
+
+  function toggleExampleGroup(trigger) {
+    const groupId = trigger.dataset.toggleExamples;
+    if (!groupId) return;
+    const group = document.getElementById(groupId);
+    if (!group) return;
+    const nextOpen = group.hidden;
+    group.hidden = !nextOpen;
+    trigger.setAttribute('aria-expanded', String(nextOpen));
+    const count = Number(group.dataset.exampleCount || 0);
+    const badge = trigger.querySelector('.example-fold-badge');
+    if (badge) {
+      badge.textContent = nextOpen ? '收起例句 ▴' : `例句 (${count}) ▾`;
+    } else if (trigger.classList.contains('grammar-examples-stub')) {
+      trigger.innerHTML = `<span>${nextOpen ? '收起例句 ▴' : `展开例句 (${count} 条) ▾`}</span>`;
     }
   }
 
   function updateURL() {
     const next = new URLSearchParams();
     if (state.q.trim()) next.set('q', state.q.trim());
-    if (state.scope !== 'all') next.set('scope', state.scope);
-    if (state.chapter) next.set('chapter', state.chapter);
+    const mode = currentScopeMode();
+    if (mode !== 'all') next.set('scope', mode);
+    if (state.chapter) {
+      next.set('chapter', CHAPTER_ROMAJI[state.chapter] || state.chapter);
+    }
     const suffix = next.toString() ? `?${next.toString()}` : '';
     try {
       window.history.replaceState(null, '', `${window.location.pathname}${suffix}${window.location.hash}`);
-    } catch {
-      // Local previews opened via file:// may not permit history updates.
-    }
+    } catch {}
   }
 
   function resetAll() {
     state.q = '';
-    state.scope = 'all';
+    state.scopeName = true;
+    state.scopeExamples = true;
     state.chapter = '';
     state.openId = null;
     render();
@@ -323,16 +519,63 @@
     render();
   });
 
-  els.scopeInputs.forEach((input) => {
-    input.addEventListener('change', () => {
-      if (!input.checked) return;
-      state.scope = input.value;
+  if (els.scopeToggle && els.scopeMenu) {
+    els.scopeToggle.addEventListener('click', (event) => {
+      event.stopPropagation();
+      setScopeMenuOpen(els.scopeMenu.hidden);
+    });
+  }
+
+  els.scopeCheckboxes.forEach((cb) => {
+    cb.addEventListener('change', () => {
+      const nameChecked = els.scopeCheckboxes.find((x) => x.value === 'name')?.checked ?? true;
+      const examplesChecked = els.scopeCheckboxes.find((x) => x.value === 'examples')?.checked ?? true;
+      if (!nameChecked && !examplesChecked) {
+        cb.checked = true;
+        syncScopeUI('至少保留一项搜索范围');
+        return;
+      }
+      state.scopeName = nameChecked;
+      state.scopeExamples = examplesChecked;
       state.openId = null;
       render();
     });
   });
 
+  els.filterButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      chapterBeforeDrawer = state.chapter;
+    });
+  });
+
+  if (els.filterCancel) {
+    els.filterCancel.addEventListener('click', () => {
+      if (chapterBeforeDrawer !== null && chapterBeforeDrawer !== state.chapter) {
+        state.chapter = chapterBeforeDrawer;
+        state.openId = null;
+        render();
+      }
+      chapterBeforeDrawer = null;
+    });
+  }
+
+  if (els.filterDrawer) {
+    els.filterDrawer.addEventListener('cancel', () => {
+      if (chapterBeforeDrawer !== null && chapterBeforeDrawer !== state.chapter) {
+        state.chapter = chapterBeforeDrawer;
+        state.openId = null;
+        render();
+      }
+      chapterBeforeDrawer = null;
+    });
+  }
+
   document.addEventListener('click', (event) => {
+    if (els.scopeMenu && !els.scopeMenu.hidden) {
+      const insideScope = event.target.closest('.search-scope-wrap');
+      if (!insideScope) setScopeMenuOpen(false);
+    }
+
     const chapterButton = event.target.closest('[data-chapter]');
     if (chapterButton) {
       state.chapter = chapterButton.dataset.chapter || '';
@@ -340,15 +583,42 @@
       render();
       return;
     }
+
+    const collapseBtn = event.target.closest('[data-collapse-item]');
+    if (collapseBtn) {
+      collapseDetail(Number(collapseBtn.dataset.collapseItem), true);
+      return;
+    }
+
+    const toggleExamplesTrigger = event.target.closest('[data-toggle-examples]');
+    if (toggleExamplesTrigger) {
+      toggleExampleGroup(toggleExamplesTrigger);
+      return;
+    }
+
     const itemButton = event.target.closest('[data-toggle-item]');
     if (itemButton) {
       toggleDetail(Number(itemButton.dataset.toggleItem));
       return;
     }
+
     if (event.target.closest('[data-reset-all]')) resetAll();
   });
 
   document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && els.scopeMenu && !els.scopeMenu.hidden) {
+      setScopeMenuOpen(false);
+      if (els.scopeToggle) els.scopeToggle.focus();
+      return;
+    }
+
+    const toggleExamplesTrigger = event.target.closest && event.target.closest('[data-toggle-examples]');
+    if (toggleExamplesTrigger && toggleExamplesTrigger.tagName !== 'BUTTON' && (event.key === 'Enter' || event.key === ' ')) {
+      event.preventDefault();
+      toggleExampleGroup(toggleExamplesTrigger);
+      return;
+    }
+
     const tag = document.activeElement && document.activeElement.tagName;
     if (event.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) {
       event.preventDefault();
@@ -358,5 +628,3 @@
 
   render();
 })();
-
-

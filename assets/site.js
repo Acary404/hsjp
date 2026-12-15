@@ -1,11 +1,18 @@
-/* Shared page behavior: theme memory, dialogs, number readouts, pointer parallax. */
+/* Shared page behavior: theme, settings storage, return navigation, dialogs, readouts, parallax. */
 (function () {
   'use strict';
 
   const root = document.documentElement;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
   const THEME_KEY = 'nkgj-theme';
+  const PRELOAD_KEY = 'nkgj-ebook-preload-v1';
+  const COLLAPSE_EXAMPLES_KEY = 'nkgj-collapse-examples-v1';
+  const SETTINGS_RETURN_KEY = 'nkgj-settings-return';
+  const PRELOAD_DEFAULTS = Object.freeze({ before: 3, after: 5 });
+  const PRELOAD_MIN = 0;
+  const PRELOAD_MAX = 10;
 
   function resolvedTheme() {
     return root.dataset.theme || (darkQuery.matches ? 'dark' : 'light');
@@ -22,10 +29,13 @@
     });
   }
 
-  function applyTheme(next, persist) {
-    root.dataset.theme = next;
+  function applyTheme(next, persist = true) {
+    const normalized = next === 'dark' ? 'dark' : 'light';
+    root.dataset.theme = normalized;
     if (persist) {
-      try { localStorage.setItem(THEME_KEY, next); } catch {}
+      try {
+        localStorage.setItem(THEME_KEY, normalized);
+      } catch {}
     }
     syncThemeButtons();
   }
@@ -34,15 +44,108 @@
     const next = resolvedTheme() === 'dark' ? 'light' : 'dark';
     if (!document.startViewTransition || reduceMotion.matches) {
       applyTheme(next, true);
-      return;
+      return next;
     }
     document.startViewTransition(() => applyTheme(next, true));
+    return next;
   }
+
+  function clampInt(value, min, max, fallback) {
+    const number = Number(value);
+    if (!Number.isInteger(number)) return fallback;
+    return Math.min(Math.max(number, min), max);
+  }
+
+  function getPreloadSettings() {
+    try {
+      const raw = localStorage.getItem(PRELOAD_KEY);
+      if (!raw) return { ...PRELOAD_DEFAULTS };
+      const parsed = JSON.parse(raw);
+      return {
+        before: clampInt(parsed && parsed.before, PRELOAD_MIN, PRELOAD_MAX, PRELOAD_DEFAULTS.before),
+        after: clampInt(parsed && parsed.after, PRELOAD_MIN, PRELOAD_MAX, PRELOAD_DEFAULTS.after),
+      };
+    } catch {
+      return { ...PRELOAD_DEFAULTS };
+    }
+  }
+
+  function savePreloadSettings(next) {
+    const normalized = {
+      before: clampInt(next && next.before, PRELOAD_MIN, PRELOAD_MAX, PRELOAD_DEFAULTS.before),
+      after: clampInt(next && next.after, PRELOAD_MIN, PRELOAD_MAX, PRELOAD_DEFAULTS.after),
+    };
+    try {
+      localStorage.setItem(PRELOAD_KEY, JSON.stringify(normalized));
+    } catch {}
+    return normalized;
+  }
+
+  function resetPreloadSettings() {
+    return savePreloadSettings(PRELOAD_DEFAULTS);
+  }
+
+  function getCollapseExamples() {
+    try {
+      return localStorage.getItem(COLLAPSE_EXAMPLES_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  }
+
+  function setCollapseExamples(enabled) {
+    const value = Boolean(enabled);
+    try {
+      localStorage.setItem(COLLAPSE_EXAMPLES_KEY, String(value));
+    } catch {}
+    return value;
+  }
+
+  function rememberReturnTarget() {
+    try {
+      const file = window.location.pathname.split('/').pop() || 'index.html';
+      if (file.toLowerCase() === 'settings.html') return;
+      const target = `${file}${window.location.search}${window.location.hash}`;
+      sessionStorage.setItem(SETTINGS_RETURN_KEY, target);
+    } catch {}
+  }
+
+  function getReturnTarget() {
+    try {
+      const saved = sessionStorage.getItem(SETTINGS_RETURN_KEY);
+      if (saved && !saved.toLowerCase().startsWith('settings.html')) return saved;
+    } catch {}
+    return 'index.html';
+  }
+
+  window.NKGJ_SITE = Object.freeze({
+    THEME_KEY,
+    PRELOAD_KEY,
+    COLLAPSE_EXAMPLES_KEY,
+    PRELOAD_DEFAULTS,
+    PRELOAD_MIN,
+    PRELOAD_MAX,
+    getTheme: resolvedTheme,
+    applyTheme,
+    toggleTheme,
+    getPreloadSettings,
+    savePreloadSettings,
+    resetPreloadSettings,
+    getCollapseExamples,
+    setCollapseExamples,
+    getReturnTarget,
+  });
 
   document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
     button.addEventListener('click', toggleTheme);
   });
   syncThemeButtons();
+
+  document.addEventListener('click', (event) => {
+    if (event.target.closest('[data-settings-link]')) {
+      rememberReturnTarget();
+    }
+  });
 
   function wireDrawers() {
     let lastTrigger = null;

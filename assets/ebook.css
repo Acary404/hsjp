@@ -1,5 +1,5 @@
 /* ==========================================================================
-   E-book reader — Endfield UI vocabulary with a page-first reading surface
+   E-book reader — Endfield UI vocabulary with gestures & local annotations
    ========================================================================== */
 
 .ebook-page {
@@ -76,8 +76,8 @@
   margin: 0;
   font-size: clamp(2.3rem, 5.2vw, 4.85rem);
   font-weight: 900;
-  letter-spacing: -0.055em;
-  line-height: 0.94;
+  letter-spacing: -0.04em;
+  line-height: 1.12;
 }
 
 .ebook-head h1 span {
@@ -149,9 +149,9 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.65rem 0.85rem;
+  gap: 0.6rem 0.75rem;
   margin-inline: calc(clamp(1rem, 3vw, 2rem) * -1);
-  padding: 0.8rem clamp(1rem, 3vw, 2rem);
+  padding: 0.75rem clamp(1rem, 3vw, 2rem);
   background: color-mix(in srgb, var(--ef-panel) 96%, transparent);
   border-bottom: 1px solid var(--ef-rule);
   backdrop-filter: blur(12px);
@@ -236,6 +236,169 @@
 .reader-view-actions {
   flex: none;
   margin-left: auto;
+  position: relative;
+}
+
+.reader-annotate-toggle[aria-pressed='true'] {
+  background: var(--ef-signal);
+  border-color: var(--ef-signal);
+  color: var(--ef-on-signal);
+}
+
+.reader-clear-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.reader-clear-menu {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  right: 0;
+  z-index: 30;
+  display: grid;
+  min-width: 9.5rem;
+  padding: 0.25rem;
+  border: 1px solid var(--ef-ink);
+  background: var(--ef-panel);
+  box-shadow: 0 12px 28px rgb(0 0 0 / 0.22);
+}
+
+.reader-clear-menu__item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 38px;
+  padding: 0.45rem 0.75rem;
+  border: 0;
+  background: transparent;
+  color: var(--ef-ink);
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.reader-clear-menu__item:hover,
+.reader-clear-menu__item:focus-visible {
+  background: var(--ef-chip);
+}
+
+.reader-clear-menu__item.is-danger {
+  color: var(--ef-alert, #c62828);
+}
+
+.reader-annotate-bar {
+  flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem 0.9rem;
+  padding-top: 0.55rem;
+  border-top: 1px dashed var(--ef-rule);
+}
+
+.annotate-tools {
+  display: flex;
+  gap: 0.3rem;
+}
+
+.annotate-tools .ef-btn.is-active {
+  background: var(--ef-ink);
+  border-color: var(--ef-ink);
+  color: var(--ef-paper);
+}
+
+.annotate-colors {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.annotate-swatch {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 2px solid color-mix(in srgb, var(--ef-ink) 35%, transparent);
+  border-radius: 50%;
+  background: var(--swatch);
+  cursor: pointer;
+  transition: transform 140ms var(--ef-ease), border-color 140ms var(--ef-ease);
+}
+
+.annotate-swatch:hover {
+  transform: scale(1.1);
+}
+
+.annotate-swatch.is-active {
+  border-color: var(--ef-ink);
+  box-shadow: 0 0 0 2px var(--ef-panel), 0 0 0 4px var(--ef-signal);
+}
+
+.annotate-color-custom {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.15rem 0.45rem;
+  border: 1px solid var(--ef-rule);
+  background: var(--ef-paper);
+  font-size: 0.72rem;
+  color: var(--ef-ink-2);
+  cursor: pointer;
+}
+
+.annotate-color-custom input[type='color'] {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.annotate-size {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--ef-ink-2);
+  font-size: 0.75rem;
+}
+
+.annotate-size input[type='range'] {
+  width: 5.5rem;
+  accent-color: var(--ef-signal);
+  cursor: pointer;
+}
+
+.annotate-size__preview {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--ef-rule);
+  background: var(--ef-paper);
+}
+
+.annotate-size__preview i {
+  display: block;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--ef-ink);
+}
+
+.annotate-size output {
+  min-width: 2.3rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: var(--ef-ink);
+}
+
+.annotate-mouse-hint {
+  margin-left: auto;
+  color: var(--ef-ink-2);
+  font-size: 0.72rem;
 }
 
 .reader-toc-trigger {
@@ -289,7 +452,7 @@
 .reader-stage__topline {
   position: sticky;
   left: 0;
-  z-index: 1;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -317,18 +480,45 @@
   padding-bottom: 0.5rem;
 }
 
+.reader-page-wrap {
+  position: relative;
+  display: inline-block;
+  transform-origin: center top;
+  box-shadow: var(--reader-paper-shadow);
+  background: #fff;
+}
+
 #pageImage {
   display: block;
   width: min(100%, 60rem);
   height: auto;
   background: #fff;
-  box-shadow: var(--reader-paper-shadow);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#annotationCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.ebook-reader.is-annotating #annotationCanvas {
+  pointer-events: auto;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.ebook-reader.is-annotating.is-eraser #annotationCanvas {
+  cursor: cell;
 }
 
 .reader-loading,
 .reader-error {
   position: absolute;
-  z-index: 2;
+  z-index: 3;
   top: 50%;
   left: 50%;
   width: min(28rem, calc(100% - 2rem));
@@ -572,15 +762,6 @@
   font-size: 0.78rem;
 }
 
-.ebook-note a {
-  display: inline-block;
-  margin-top: 0.65rem;
-  color: var(--ef-ink-2);
-  font-size: 0.68rem;
-  text-decoration: underline;
-  text-underline-offset: 0.18em;
-}
-
 .ebook-drawer .ebook-drawer__body {
   padding: 0 var(--ef-pad) 0.8rem;
 }
@@ -615,10 +796,57 @@
   text-align: left;
 }
 
+.ebook-drawer__list button.is-current {
+  background: color-mix(in srgb, var(--ef-signal) 18%, transparent);
+  font-weight: 700;
+}
+
 .ebook-drawer__list button span {
   color: var(--ef-ink-2);
   font-size: 0.72rem;
   font-variant-numeric: tabular-nums;
+}
+
+.ebook-confirm-dialog {
+  width: min(26rem, calc(100vw - 2rem));
+}
+
+.ebook-confirm-box {
+  padding: 1.4rem;
+  border: 1px solid var(--ef-ink);
+  background: var(--ef-panel);
+  color: var(--ef-ink);
+}
+
+.ebook-confirm-box h2 {
+  margin: 0.45rem 0 0.6rem;
+  font-size: 1.25rem;
+}
+
+.ebook-confirm-box p:not(.ef-eyebrow) {
+  margin: 0 0 1.2rem;
+  color: var(--ef-ink-2);
+  font-family: var(--ef-font-text);
+  font-size: 0.9rem;
+  line-height: 1.65;
+}
+
+.ebook-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+}
+
+.is-danger-btn {
+  background: #c62828;
+  border-color: #c62828;
+  color: #fff !important;
+}
+
+.is-danger-btn:hover,
+.is-danger-btn:focus-visible {
+  background: #b71c1c;
+  border-color: #b71c1c;
 }
 
 .ebook-reader:fullscreen {
@@ -675,10 +903,6 @@
 }
 
 @media (max-width: 719px) {
-  .ebook-page {
-    padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
-  }
-
   .ebook-head {
     grid-template-columns: minmax(0, 1fr);
     padding: 1.2rem var(--ef-pad) 1.25rem;
@@ -691,7 +915,7 @@
   .ebook-head h1 {
     max-width: 12ch;
     font-size: clamp(2rem, 10.5vw, 3rem);
-    letter-spacing: -0.06em;
+    letter-spacing: -0.04em;
   }
 
   .ebook-head h1 span {
@@ -746,7 +970,12 @@
     margin-left: auto;
   }
 
-  .reader-view-actions [target='_blank'] {
+  .reader-annotate-bar {
+    order: 4;
+    gap: 0.5rem 0.7rem;
+  }
+
+  .annotate-mouse-hint {
     display: none;
   }
 
@@ -808,7 +1037,7 @@
   }
 
   .reader-view-actions .ef-btn {
-    padding-inline: 0.55rem;
+    padding-inline: 0.5rem;
   }
 }
 
@@ -817,121 +1046,6 @@
     animation: none;
     width: 100%;
     transform: none;
-  }
-}
-
-
-/* Page preload settings */
-.reader-preload-trigger {
-  display: none;
-}
-
-.ebook-preload-panel {
-  display: grid;
-  gap: 0.75rem;
-  padding: 0.85rem;
-  border: 1px solid var(--ef-rule);
-  background: var(--ef-panel);
-}
-
-.ebook-preload-panel.is-drawer {
-  margin-bottom: 1rem;
-  border-color: var(--ef-ink);
-}
-
-.preload-window-row,
-.preload-actions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
-
-.preload-window-row {
-  padding-bottom: 0.6rem;
-  border-bottom: 1px solid var(--ef-rule);
-  font-size: 0.7rem;
-}
-
-.preload-window-row span {
-  color: var(--ef-ink-2);
-}
-
-.preload-window-row strong {
-  color: var(--ef-ink);
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-}
-
-.preload-control {
-  display: grid;
-  gap: 0.35rem;
-}
-
-.preload-control > span {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.7rem;
-  color: var(--ef-ink-2);
-  font-size: 0.72rem;
-}
-
-.preload-control output {
-  display: inline-grid;
-  place-items: center;
-  min-width: 2rem;
-  min-height: 1.45rem;
-  padding: 0 0.35rem;
-  background: var(--ef-signal);
-  color: var(--ef-on-signal);
-  font-size: 0.7rem;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-}
-
-.preload-control input[type='range'] {
-  width: 100%;
-  height: 22px;
-  margin: 0;
-  accent-color: var(--ef-signal);
-  cursor: pointer;
-}
-
-.preload-actions {
-  align-items: flex-start;
-  flex-direction: column;
-  padding-top: 0.55rem;
-  border-top: 1px solid var(--ef-rule);
-}
-
-.preload-status {
-  color: var(--ef-ink-2);
-  font-family: var(--ef-font-text);
-  font-size: 0.72rem;
-  line-height: 1.55;
-}
-
-.preload-actions .ef-btn {
-  width: 100%;
-  justify-content: center;
-}
-
-@media (max-width: 1099px) {
-  .reader-preload-trigger {
-    display: inline-flex;
-  }
-}
-
-@media (max-width: 719px) {
-  .reader-view-actions .reader-preload-trigger,
-  .reader-view-actions .reader-toc-trigger {
-    min-width: 3.2rem;
-    padding-inline: 0.5rem;
-  }
-
-  .ebook-drawer .ebook-preload-panel {
-    width: 100%;
   }
 }
 

@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-CN" data-ef-accent="yellow" data-ef-paper="neutral" data-ef-cut="standard" data-ef-ground="contours" data-ef-density="standard" data-ef-motion="full">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>设置｜新高考日语知识总结</title>
+  <meta name="description" content="站点设置：深色模式、电子书页面预加载、默认例句折叠与关于信息。">
+  <meta name="theme-color" content="#f4f4f2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#191919" media="(prefers-color-scheme: dark)">
+  <script>
+    try {
+      const saved = localStorage.getItem('nkgj-theme');
+      document.documentElement.dataset.theme = saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    } catch {}
+  </script>
+  <link rel="icon" href="assets/favicon.svg?v=c65a484b8dcc" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/endfield.css?v=16692b10b124">
+  <link rel="stylesheet" href="assets/site.css?v=0c29a6ce5c61">
+</head>
+<body class="ef ef-contours settings-page">
+  <a class="skip-link" href="#main">跳到设置内容</a>
+  <div class="ef-tri" aria-hidden="true"><i></i><i></i><i></i></div>
+
+  <header class="mobile-topbar">
+    <a class="ef-btn small ef-back" href="index.html" aria-label="返回首页">‹</a>
+    <span class="mobile-brand"><small>Preferences</small>设置</span>
+  </header>
+
+  <div class="reading-shell">
+    <nav class="ef-rail" aria-label="主导航">
+      <a class="brand rail-brand" href="index.html">
+        <strong>新高考日语知识总结</strong>
+        <span>Japanese / Archive</span>
+      </a>
+      <a href="index.html"><small>Home</small>首页</a>
+      <a href="ryyffl.html"><small>Grammar</small>语法查询</a>
+      <a href="Ebook.html"><small>Reader</small>电子书</a>
+      <div class="rail-theme">
+        <a class="ef-btn small site-settings-btn" href="settings.html" aria-current="page"><span class="settings-glyph" aria-hidden="true">⚙</span><span>设置</span></a>
+      </div>
+    </nav>
+
+    <main class="settings-layout" id="main">
+      <section class="settings-sheet" aria-labelledby="settingsTitle">
+        <header class="settings-head">
+          <div class="settings-head__top">
+            <button class="ef-btn small" id="settingsBackBtn" type="button">‹ 返回</button>
+            <p class="ef-crumb ef-field"><a href="index.html">首页</a><span id="settingsCrumbCurrent">设置</span></p>
+          </div>
+          <p class="ef-eyebrow slash">Preferences / System</p>
+          <h1 id="settingsTitle">设置</h1>
+          <p class="settings-head__sub" id="settingsSubtitle">调整站点外观、电子书页面预加载、语法例句显示方式，或查看项目关于信息。</p>
+          <div class="ef-tri settings-head__tri" aria-hidden="true"><i></i><i></i><i></i></div>
+        </header>
+
+        <!-- 主设置页 -->
+        <div class="settings-panel" data-settings-view="main">
+          <ul class="settings-list">
+            <li class="settings-row settings-row--switch">
+              <label class="settings-row__label" for="settingThemeSwitch">
+                <strong>深色模式</strong>
+                <small id="settingThemeSummary">当前为浅色外观</small>
+              </label>
+              <input class="ef-switch" id="settingThemeSwitch" type="checkbox" role="switch" aria-label="切换深色模式">
+            </li>
+            <li class="settings-row">
+              <button class="settings-row__btn" type="button" data-open-panel="preload">
+                <span class="settings-row__text">
+                  <strong>页面预加载</strong>
+                  <small id="settingPreloadSummary">前 3 页 / 后 5 页</small>
+                </span>
+                <span class="settings-row__arrow" aria-hidden="true">›</span>
+              </button>
+            </li>
+            <li class="settings-row">
+              <button class="settings-row__btn" type="button" data-open-panel="examples">
+                <span class="settings-row__text">
+                  <strong>默认例句折叠</strong>
+                  <small id="settingExamplesSummary">已关闭（默认）</small>
+                </span>
+                <span class="settings-row__arrow" aria-hidden="true">›</span>
+              </button>
+            </li>
+            <li class="settings-row">
+              <button class="settings-row__btn" type="button" data-open-panel="about">
+                <span class="settings-row__text">
+                  <strong>关于</strong>
+                  <small>项目信息与 GitHub 仓库地址</small>
+                </span>
+                <span class="settings-row__arrow" aria-hidden="true">›</span>
+              </button>
+            </li>
+          </ul>
+        </div>
+
+        <!-- 二级页面：页面预加载 -->
+        <div class="settings-panel" data-settings-view="preload" hidden>
+          <div class="settings-card">
+            <div class="settings-card__row">
+              <span>当前预加载窗口</span>
+              <strong id="settingPreloadWindow">当前页前 3 页、后 5 页</strong>
+            </div>
+            <label class="settings-range" for="settingPreloadBefore">
+              <span>前置页面 <output id="settingPreloadBeforeVal" for="settingPreloadBefore">3</output></span>
+              <input id="settingPreloadBefore" type="range" min="0" max="10" step="1" value="3">
+            </label>
+            <label class="settings-range" for="settingPreloadAfter">
+              <span>后置页面 <output id="settingPreloadAfterVal" for="settingPreloadAfter">5</output></span>
+              <input id="settingPreloadAfter" type="range" min="0" max="10" step="1" value="5">
+            </label>
+            <p class="settings-card__note">电子书阅读器始终优先显示当前页面；翻页稳定后才在后台空闲时逐张预热相邻图片，省流模式或弱网下会自动暂停。</p>
+            <p class="ef-actions">
+              <button class="ef-btn small" id="settingPreloadReset" type="button">恢复默认（前 3 / 后 5）</button>
+            </p>
+          </div>
+        </div>
+
+        <!-- 二级页面：默认例句折叠 -->
+        <div class="settings-panel" data-settings-view="examples" hidden>
+          <div class="settings-card">
+            <div class="settings-row settings-row--switch settings-row--inline">
+              <label class="settings-row__label" for="settingExamplesSwitch">
+                <strong>默认例句折叠</strong>
+                <small id="settingExamplesStateText">已关闭：正常展开全部例句</small>
+              </label>
+              <input class="ef-switch" id="settingExamplesSwitch" type="checkbox" role="switch" aria-label="开启或关闭默认例句折叠">
+            </div>
+            <p class="settings-card__note">开启后，语法查询页面展开条目时默认隐藏所有例句，只展示接续、用法和重点解释；点击对应解释段落即可单独展开或收起该段例句。搜索关键词命中某条目的例句时，命中的例句组会自动展开。</p>
+          </div>
+        </div>
+
+        <!-- 二级页面：关于 -->
+        <div class="settings-panel" data-settings-view="about" hidden>
+          <ul class="settings-list" id="aboutLinkList">
+            <li class="settings-row">
+              <a class="settings-row__btn" href="https://github.com/Acary404/Acary404.github.io" target="_blank" rel="noopener noreferrer">
+                <span class="settings-row__text">
+                  <strong>项目地址</strong>
+                  <small class="settings-url">https://github.com/Acary404/Acary404.github.io</small>
+                </span>
+                <span class="settings-row__arrow" aria-hidden="true">↗</span>
+              </a>
+            </li>
+          </ul>
+          <p class="settings-card__note">《新高考日语知识总结与练习》公开学习站，纯静态托管于 GitHub Pages。</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <nav class="ef-tabbar site-tabbar" aria-label="移动端主导航">
+    <a href="index.html"><small>Home</small>首页</a>
+    <a href="ryyffl.html"><small>Grammar</small>语法</a>
+    <a href="Ebook.html"><small>Reader</small>电子书</a>
+  </nav>
+
+  <script src="assets/site.js?v=ef6a55c91207" defer></script>
+  <script src="assets/settings.js?v=0af393598d13" defer></script>
+</body>
+</html>
