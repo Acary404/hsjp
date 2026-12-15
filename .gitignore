@@ -1,0 +1,2 @@
+# The source PDF files are not part of the site; the reader uses page images under assets/ebook/pages/.
+*.pdf

@@ -16,7 +16,7 @@
   <link rel="icon" href="assets/favicon.svg?v=c65a484b8dcc" type="image/svg+xml">
   <link rel="stylesheet" href="assets/endfield.css?v=16692b10b124">
   <link rel="stylesheet" href="assets/site.css?v=536fc5c8eb03">
-  <link rel="stylesheet" href="assets/ebook.css?v=2fc9b37ca5df">
+  <link rel="stylesheet" href="assets/ebook.css?v=5d40a8b1613a">
 </head>
 <body class="ef ef-contours ebook-page">
   <a class="skip-link" href="#readerStage">跳到电子书阅读区</a>
@@ -49,17 +49,17 @@
             <p class="ef-eyebrow slash">E-book Reader / Public Edition</p>
             <p class="ef-crumb ef-field"><a href="index.html">首页</a><span>电子书</span></p>
             <div class="ebook-head__meta">
-              <span class="ef-tag">PDF.js</span>
+              <span class="ef-tag">页面图片</span>
               <span class="ef-state">已开放</span>
-              <span class="ef-kv"><span>扫描件</span><span>238 页</span></span>
+              <span class="ef-kv"><span>扫描件</span><span>234 页</span></span>
             </div>
             <h1 id="pageTitle">新高考日语<br><span>知识总结与练习</span></h1>
             <p class="ebook-head__sub">按印刷书页阅读原始教材。语法查询中的“查看教材原页”会直接定位到这里，并保留当前书页链接。</p>
             <ul class="ef-facts ebook-head__facts ef-field">
-              <li>238 个 PDF 页面</li>
+              <li>234 个书页图片</li>
               <li>234 个印刷书页</li>
               <li>13 个语法分类</li>
-              <li>印刷页 + 4 = PDF 页</li>
+              <li>按印刷书页编号</li>
             </ul>
           </div>
           <div class="ebook-head__mark" aria-hidden="true">
@@ -69,7 +69,7 @@
           </div>
         </header>
 
-        <section class="ebook-workbench" aria-label="PDF 阅读器">
+        <section class="ebook-workbench" aria-label="电子书阅读器">
           <div class="reader-toolbar">
             <div class="reader-toolbar__group reader-page-nav">
               <button class="ef-btn small reader-step" id="prevPage" type="button" aria-label="上一页"><span aria-hidden="true">‹</span><span class="reader-btn-label">上一页</span></button>
@@ -96,33 +96,33 @@
           </div>
 
           <div class="reader-scrubber-wrap">
-            <label class="sr-only" for="pageScrubber">拖动切换 PDF 页面</label>
-            <input id="pageScrubber" type="range" min="1" max="238" step="1" value="5">
+            <label class="sr-only" for="pageScrubber">拖动切换书页</label>
+            <input id="pageScrubber" type="range" min="1" max="234" step="1" value="1">
             <div class="reader-scrubber-meta ef-field">
-              <span>PDF 1</span>
-              <span id="scrubberReadout">PDF 5 / 238</span>
-              <span>PDF 238</span>
+              <span>第 1 页</span>
+              <span id="scrubberReadout">第 1 / 234 页</span>
+              <span>第 234 页</span>
             </div>
           </div>
 
           <div class="reader-stage" id="readerStage" tabindex="0" aria-label="电子书页面显示区">
             <div class="reader-stage__topline">
-              <p class="ef-field" id="stageLocation">BOOK P.001 / PDF 005</p>
+              <p class="ef-field" id="stageLocation">BOOK P.001 / 234</p>
               <p class="ef-field">SCAN / A4 / 300 DPI SOURCE</p>
             </div>
 
             <div class="reader-canvas-shell">
-              <canvas id="pdfCanvas" aria-label="电子书当前页面"></canvas>
+              <img id="pageImage" alt="教材第 1 页" decoding="async">
               <div class="reader-loading" id="readerLoading" role="status">
                 <span class="reader-loading__bar" aria-hidden="true"></span>
                 <span id="loadingText">正在准备阅读器…</span>
               </div>
               <div class="reader-error" id="readerError" hidden>
                 <span class="ef-state is-alert">读取失败</span>
-                <h2> PDF 未能载入</h2>
-                <p id="readerErrorText">请检查 PDF 地址，或在本地启动 HTTP 服务后重试。</p>
-                <p class="reader-error__hint">若文件位于华为云 OBS，还需要允许当前网站跨域读取，并支持 Range 请求。</p>
-                <button class="ef-btn go" id="retryPdf" type="button">重新载入</button>
+                <h2>页面图片未能载入</h2>
+                <p id="readerErrorText">请检查 assets/ebook/pages/ 中的图片是否完整，或在本地启动 HTTP 服务后重试。</p>
+                <p class="reader-error__hint">阅读器按书页编号读取图片，例如第 12 页对应 012.jpg。</p>
+                <button class="ef-btn go" id="retryPage" type="button">重新载入</button>
               </div>
             </div>
 
@@ -131,7 +131,7 @@
 
           <div class="reader-footbar">
             <p><strong>键盘：</strong>← / → 翻页，Page Up / Page Down 翻页。</p>
-            <button class="ef-btn small" id="jumpToc" type="button">回到前置目录</button>
+            <button class="ef-btn small" id="firstPage" type="button">回到第一页</button>
           </div>
         </section>
       </section>
@@ -142,8 +142,8 @@
           <p class="ebook-page-card__label">PRINTED PAGE</p>
           <p class="ebook-page-card__number" id="bookPageReadout">1</p>
           <dl>
-            <div><dt>PDF 序号</dt><dd id="pdfPageReadout">5 / 238</dd></div>
-            <div><dt>映射规则</dt><dd>书页 + 4</dd></div>
+            <div><dt>图片文件</dt><dd id="pageFileReadout">001.jpg</dd></div>
+            <div><dt>总页数</dt><dd>234 页</dd></div>
             <div><dt>状态</dt><dd id="renderStateReadout">准备中</dd></div>
           </dl>
         </div>
@@ -152,7 +152,7 @@
         <div class="ebook-preload-panel">
           <div class="preload-window-row">
             <span>当前窗口</span>
-            <strong data-preload-window>PDF 2–10</strong>
+            <strong data-preload-window>第 1–6 页</strong>
           </div>
           <label class="preload-control" for="preloadBeforeAside">
             <span>前置页面 <output for="preloadBeforeAside" data-preload-output="before">3</output></span>
@@ -181,8 +181,7 @@
         <h2>Source / 来源</h2>
         <div class="ebook-note">
           <strong>《新高考日语知识总结与练习》</strong>
-          <p>扫描原文件没有文字层和 PDF 书签，因此阅读器采用逐页图像渲染；页码映射按正文首页、末尾练习页与索引页核对。</p>
-          <a href="assets/licenses/pdfjs-LICENSE.txt">PDF.js · Apache 2.0</a>
+          <p>扫描原文件没有文字层和 PDF 书签，因此阅读器按书页图片逐页显示；页码映射按正文首页、末尾练习页与索引页核对。</p>
         </div>
       </aside>
     </main>
@@ -196,7 +195,7 @@
         <h2 id="tocDrawerTitle">书页目录</h2>
       </header>
       <div class="ebook-drawer__body">
-        <p>按印刷页码定位。前置 4 页目录不参与书页编号，可从工具栏的“回到前置目录”进入。</p>
+        <p>按印刷页码定位，也可以在工具栏输入书页数字直接跳转。</p>
         <div class="ebook-drawer__list" id="tocDrawerOutline"></div>
         <p class="ef-actions">
           <button class="ef-btn go" type="button" data-close-drawer>返回阅读</button>
@@ -214,11 +213,11 @@
         <h2 id="preloadDrawerTitle">页面预加载</h2>
       </header>
       <div class="ebook-drawer__body">
-        <p>围绕当前 PDF 页面提前准备内容数据。当前页始终优先显示，预加载不会主动下载整本教材。</p>
+        <p>围绕当前页面提前下载相邻书页图片。当前页始终优先显示，预加载不会一次下载整本教材。</p>
         <div class="ebook-preload-panel is-drawer">
           <div class="preload-window-row">
             <span>当前窗口</span>
-            <strong data-preload-window>PDF 2–10</strong>
+            <strong data-preload-window>第 1–6 页</strong>
           </div>
           <label class="preload-control" for="preloadBeforeDrawer">
             <span>前置页面 <output for="preloadBeforeDrawer" data-preload-output="before">3</output></span>
@@ -246,9 +245,9 @@
     <a href="电子书.html" aria-current="page"><small>Reader</small>电子书</a>
   </nav>
 
-  <script src="assets/ebook-data.js?v=94454faf0215" defer></script>
+  <script src="assets/ebook-data.js?v=0472d196aa10" defer></script>
   <script src="assets/site.js?v=ddb94601bd63" defer></script>
-  <script type="module" src="assets/ebook.js?v=002fce1a4d82"></script>
+  <script src="assets/ebook.js?v=38c3667dbbc6" defer></script>
 </body>
 </html>
 

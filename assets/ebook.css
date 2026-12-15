@@ -317,7 +317,7 @@
   padding-bottom: 0.5rem;
 }
 
-#pdfCanvas {
+#pageImage {
   display: block;
   width: min(100%, 60rem);
   height: auto;

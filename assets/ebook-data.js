@@ -1,14 +1,13 @@
 /*
  * Public e-book metadata.
- * 上线到华为云 OBS 后，把下方 pdfUrl 改成 OBS 的公共访问地址即可。
- * 例如：https://your-domain.example/ebooks/new-gaokao-japanese.pdf
+ * Pages are pre-rendered images under pageImageBase: 001.jpg is printed page 1.
+ * After replacing the page images, update pageImageVersion (first 12 hex of the SHA-256 of 001.jpg)
+ * so browsers stop using cached copies.
  */
 (function () {
   'use strict';
 
-  const PRINTED_PAGE_OFFSET = 4;
   const PRINTED_PAGE_COUNT = 234;
-  const PDF_PAGE_COUNT = 238;
 
   const chapters = [
     { id: 'particles', name: '助词', start: 1, end: 30, count: 54 },
@@ -26,33 +25,18 @@
     { id: 'communication', name: '日常交际表达', start: 205, end: 207, count: 21 }
   ];
 
-  const pageMap = Array.from({ length: PRINTED_PAGE_COUNT }, (_, index) => {
-    const bookPage = index + 1;
-    return Object.freeze({
-      bookPage,
-      pdfPage: bookPage + PRINTED_PAGE_OFFSET
-    });
-  });
-
   window.EBOOK_DATA = Object.freeze({
     id: 'new-gaokao-japanese-notes',
     title: '新高考日语知识总结与练习',
     shortTitle: '新高考日语电子书',
-    description: '扫描版教材阅读器，支持印刷书页定位、缩放与语法索引跳转。',
-    sourceNote: '扫描原件无文字层和 PDF 书签，阅读器按页面图像渲染；页码映射已按正文、末尾练习和索引页抽样核对。',
-    pdfUrl: 'https://hsjp.acary.top/ebooks/new-gaokao-japanese.pdf?v=0ec397957022',
+    description: '扫描版教材阅读器，按书页图片逐页阅读，支持印刷书页定位、缩放与语法索引跳转。',
+    sourceNote: '扫描原件无文字层和 PDF 书签，阅读器按书页图片显示；页码映射已按正文、末尾练习和索引页抽样核对。',
+    pageImageBase: 'assets/ebook/pages/',
+    pageImageExt: 'jpg',
+    pageImageVersion: '46ceddd63df7',
     downloadUrl: 'https://wwbfh.lanzoul.com/i3rtV4jpwphi',
-    localPdfUrl: '新高考日语知识总结与练习.pdf',
-    defaultPdfPage: PRINTED_PAGE_OFFSET + 1,
-    totalPages: PDF_PAGE_COUNT,
+    totalPages: PRINTED_PAGE_COUNT,
     printedPageCount: PRINTED_PAGE_COUNT,
-    printedPageOffset: PRINTED_PAGE_OFFSET,
-    verifiedPagePairs: [
-      { bookPage: 1, pdfPage: 5 },
-      { bookPage: 207, pdfPage: 211 },
-      { bookPage: 234, pdfPage: 238 }
-    ],
-    pageMap: Object.freeze(pageMap),
     chapters: Object.freeze(chapters.map((chapter) => Object.freeze(chapter)))
   });
 })();
