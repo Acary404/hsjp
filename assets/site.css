@@ -115,14 +115,10 @@ summary {
   line-height: 1.15;
 }
 .home-nav__brand-mark {
-  display: grid;
-  place-items: center;
+  display: block;
   width: 2rem;
   height: 2rem;
-  background: var(--ef-signal);
-  color: var(--ef-on-signal);
-  font-size: 1.1rem;
-  font-weight: 900;
+  flex: none;
 }
 .home-nav__brand small {
   display: block;

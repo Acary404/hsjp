@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="新高考日语知识总结">
-  <rect width="64" height="64" fill="#ffb31f"/>
-  <path d="M9 9h10V4h4v5h18V4h4v5h10v10h5v36H4V19h5V9Zm4 14H8v28h48V23h-5v6H13v-6Zm4-10v6h30v-6H17Z" fill="#171717"/>
-  <text x="32" y="49" text-anchor="middle" fill="#171717" font-family="Microsoft YaHei, sans-serif" font-size="20" font-weight="700">日</text>
+  <path d="M4 4H48L60 16V60H16L4 48Z" fill="#161616"/>
+  <polygon points="52,4 60,4 60,12" fill="#fffa00"/>
+  <path fill-rule="evenodd" d="M16 14H48V50H21L16 45ZM22 20V29H42V20ZM22 35V44H42V35Z" fill="#f4f4f2"/>
+  <path d="M15 29H50L47 35H15Z" fill="#fffa00"/>
 </svg>
