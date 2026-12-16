@@ -15,8 +15,8 @@
   </script>
   <link rel="icon" href="assets/favicon.svg?v=c65a484b8dcc" type="image/svg+xml">
   <link rel="stylesheet" href="assets/endfield.css?v=16692b10b124">
-  <link rel="stylesheet" href="assets/site.css?v=0c29a6ce5c61">
-  <link rel="stylesheet" href="assets/ebook.css?v=abca97d4e50a">
+  <link rel="stylesheet" href="assets/site.css?v=dc6bd0d1918a">
+  <link rel="stylesheet" href="assets/ebook.css?v=6d6a7dceb4c4">
 </head>
 <body class="ef ef-contours ebook-page">
   <a class="skip-link" href="#readerStage">跳到电子书阅读区</a>
@@ -92,23 +92,23 @@
               <button class="ef-btn small reader-annotate-toggle" id="annotateToggle" type="button" aria-pressed="false" aria-controls="annotateBar">
                 <span aria-hidden="true">✎</span><span class="reader-btn-label">批注</span>
               </button>
-              <div class="reader-clear-wrap">
-                <button class="ef-btn small reader-clear-trigger" id="clearAnnotateTrigger" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="clearAnnotateMenu">
-                  <span aria-hidden="true">⌫</span><span class="reader-btn-label">清空</span>
-                </button>
-                <div class="reader-clear-menu" id="clearAnnotateMenu" role="menu" hidden>
-                  <button class="reader-clear-menu__item" id="clearCurrentPageBtn" type="button" role="menuitem">清空当前页</button>
-                  <button class="reader-clear-menu__item is-danger" id="clearAllPagesBtn" type="button" role="menuitem">清空全部</button>
-                </div>
-              </div>
               <button class="ef-btn small reader-toc-trigger" type="button" data-open-drawer="tocDrawer">目录</button>
               <button class="ef-btn small" id="fullscreenToggle" type="button"><span aria-hidden="true">⛶</span><span class="reader-btn-label">全屏</span></button>
             </div>
 
             <div class="reader-annotate-bar" id="annotateBar" role="region" aria-label="批注工具栏" hidden>
-              <div class="annotate-tools" role="group" aria-label="批注工具">
+              <div class="annotate-tools" role="group" aria-label="批注工具与清空">
                 <button class="ef-btn small is-active" type="button" data-annotate-tool="pen" aria-pressed="true">画笔</button>
                 <button class="ef-btn small" type="button" data-annotate-tool="eraser" aria-pressed="false">橡皮</button>
+                <div class="reader-clear-wrap">
+                  <button class="ef-btn small reader-clear-trigger" id="clearAnnotateTrigger" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="clearAnnotateMenu">
+                    <span aria-hidden="true">⌫</span><span>清空</span>
+                  </button>
+                  <div class="reader-clear-menu" id="clearAnnotateMenu" role="menu" hidden>
+                    <button class="reader-clear-menu__item" id="clearCurrentPageBtn" type="button" role="menuitem">清空当前页</button>
+                    <button class="reader-clear-menu__item is-danger" id="clearAllPagesBtn" type="button" role="menuitem">清空全部</button>
+                  </div>
+                </div>
               </div>
               <div class="annotate-colors" role="group" aria-label="画笔颜色">
                 <button class="annotate-swatch is-active" type="button" data-annotate-color="#e53935" style="--swatch:#e53935" aria-label="红色" aria-pressed="true"></button>
@@ -123,13 +123,13 @@
                 </label>
               </div>
               <label class="annotate-size" for="annotateSizeInput">
-                <span>粗细</span>
+                <span id="annotateSizeLabel">画笔粗细</span>
                 <input id="annotateSizeInput" type="range" min="1" max="24" step="1" value="4">
                 <span class="annotate-size__preview" aria-hidden="true"><i id="annotateSizeDot"></i></span>
                 <output id="annotateSizeOutput" for="annotateSizeInput">4px</output>
               </label>
               <button class="ef-btn small annotate-undo" id="annotateUndoBtn" type="button" disabled>撤销</button>
-              <span class="annotate-mouse-hint">左键画笔 · 右键橡皮</span>
+              <span class="annotate-mouse-hint" id="annotateMouseHint">画笔模式：左键画笔 · 右键橡皮（若与浏览器右键手势冲突，建议在浏览器关闭右键快捷手势或切换橡皮模式）</span>
             </div>
           </div>
 
@@ -153,6 +153,7 @@
               <div class="reader-page-wrap" id="pageWrap">
                 <img id="pageImage" alt="教材第 1 页" decoding="async" draggable="false">
                 <canvas id="annotationCanvas" aria-label="当前页批注图层"></canvas>
+                <div class="reader-eraser-cursor" id="eraserCursor" aria-hidden="true" hidden></div>
               </div>
               <div class="reader-loading" id="readerLoading" role="status">
                 <span class="reader-loading__bar" aria-hidden="true"></span>
@@ -246,6 +247,6 @@
 
   <script src="assets/ebook-data.js?v=79932da87679" defer></script>
   <script src="assets/site.js?v=ef6a55c91207" defer></script>
-  <script src="assets/ebook.js?v=4c54de485649" defer></script>
+  <script src="assets/ebook.js?v=7d64b6bbe90f" defer></script>
 </body>
 </html>

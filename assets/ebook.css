@@ -253,7 +253,7 @@
 .reader-clear-menu {
   position: absolute;
   top: calc(100% + 0.35rem);
-  right: 0;
+  left: 0;
   z-index: 30;
   display: grid;
   min-width: 9.5rem;
@@ -399,6 +399,7 @@
   margin-left: auto;
   color: var(--ef-ink-2);
   font-size: 0.72rem;
+  line-height: 1.45;
 }
 
 .reader-toc-trigger {
@@ -505,14 +506,35 @@
   pointer-events: none;
 }
 
+.ebook-reader.is-annotating .reader-stage {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
 .ebook-reader.is-annotating #annotationCanvas {
   pointer-events: auto;
   touch-action: none;
   cursor: crosshair;
 }
 
-.ebook-reader.is-annotating.is-eraser #annotationCanvas {
-  cursor: cell;
+.ebook-reader.is-annotating.is-eraser #annotationCanvas,
+.ebook-reader.is-annotating.is-erasing-now #annotationCanvas {
+  cursor: none;
+}
+
+.reader-eraser-cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  pointer-events: none;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  border: 1.5px solid rgb(25 25 25 / 0.88);
+  background: rgb(255 255 255 / 0.24);
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.92),
+    inset 0 0 0 1px rgb(255 255 255 / 0.72);
 }
 
 .reader-loading,

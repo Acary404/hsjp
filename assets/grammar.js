@@ -5,8 +5,12 @@
   const DATA = window.GRAMMAR_DATA || [];
   const SITE = window.NKGJ_SITE;
   const CIRCLE = /[①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳]/;
-  const HEADING = /^(?:[一二三四五六七八九十百]+、|◆|[A-ZＡ-Ｚ][.．]|\d+[.．](?!\d))/;
+  const TITLE_HEAD = /^(?:[一二三四五六七八九十百]+、|◆|第[一二三四五六七八九十]+[章节]|（[一二三四五六七八九十]+）)/;
   const RULE = /^(接续|用法|意义|注意|注|区别|比较|说明|构成|结构|变化|活用)([：:])/;
+  const KEY_POINT_PREFIX = /^(?:\d+[.．](?!\d)|[（(]\d+[）)]|[A-ZＡ-Ｚ][.．]|(?=[A-ZＡ-Ｚ][“"「（(]))/;
+  const SHORT_LABEL_VERB = /(表示|意为|用于|强调|相当于|指|做|接|是|构成|多用)/;
+  const AUXILIARY_LINE = /^(?:常用|注[：:\d]|如[：:]|图示[：:]|句式[：:])/;
+  const MEANING_RULE = /^(用法|意义)([：:])/;
 
   const CHAPTER_ROMAJI = Object.freeze({
     '助词': 'jyoshi',
@@ -175,25 +179,28 @@
     return `<p class="grammar-example"><span class="example-no" aria-hidden="true">${escapeHtml(number)}</span><span class="example-copy"><strong class="example-jp">${highlightText(jp, queryTerms)}</strong>${zh ? `<span class="example-zh">${escapeHtml(separator)}${highlightText(zh, queryTerms)}</span>` : ''}</span></p>`;
   }
 
-  function formatExplainLine(trimmed, queryTerms, keyLine) {
-    if (trimmed.length < 110 && HEADING.test(trimmed)) {
+  function isShortSubheadPoint(trimmed) {
+    return trimmed.length <= 24 && !SHORT_LABEL_VERB.test(trimmed);
+  }
+
+  function formatExplainLine(trimmed, queryTerms, highlightKeyPoint) {
+    if (trimmed.length < 110 && TITLE_HEAD.test(trimmed)) {
       return `<h4 class="grammar-subhead">${highlightText(trimmed, queryTerms)}</h4>`;
     }
     const rule = trimmed.match(RULE);
     if (rule) {
       const rest = trimmed.slice(rule[0].length).trim();
-      return `<p class="grammar-rule"><span class="rule-label">${escapeHtml(rule[1])}</span>${highlightText(rest, queryTerms)}</p>`;
+      const restHtml = highlightKeyPoint
+        ? `<span class="focus-stroke">${highlightText(rest, queryTerms)}</span>`
+        : highlightText(rest, queryTerms);
+      return `<p class="grammar-rule"><span class="rule-label">${escapeHtml(rule[1])}</span>${restHtml}</p>`;
     }
-    let body = highlightText(trimmed, queryTerms);
-    if (keyLine) {
-      const stop = trimmed.search(/[。！？!?]/);
-      if (stop > 0 && stop < trimmed.length - 1) {
-        const first = trimmed.slice(0, stop + 1);
-        const rest = trimmed.slice(stop + 1);
-        body = `<span class="focus-stroke">${highlightText(first, queryTerms)}</span>${highlightText(rest, queryTerms)}`;
-      } else if (trimmed.length <= 220) {
-        body = `<span class="focus-stroke">${body}</span>`;
-      }
+    if (!highlightKeyPoint && KEY_POINT_PREFIX.test(trimmed) && isShortSubheadPoint(trimmed)) {
+      return `<h4 class="grammar-subhead">${highlightText(trimmed, queryTerms)}</h4>`;
+    }
+    const body = highlightText(trimmed, queryTerms);
+    if (highlightKeyPoint) {
+      return `<p class="grammar-text grammar-keypoint"><span class="focus-stroke">${body}</span></p>`;
     }
     return `<p class="grammar-text">${body}</p>`;
   }
@@ -223,7 +230,6 @@
     const queryTerms = terms();
     const groups = groupDetailBlocks(item.detail);
     const collapseMode = state.collapseExamples;
-    let keyLineUsed = false;
     const html = [];
 
     groups.forEach((group, groupIndex) => {
@@ -234,15 +240,49 @@
       const startOpen = !collapseMode || matchedInExamples;
 
       if (group.explain.length) {
-        const explainHtml = [];
-        for (const trimmed of group.explain) {
-          const firstPossibleKey = !keyLineUsed
-            && !RULE.test(trimmed)
-            && !(trimmed.length < 110 && HEADING.test(trimmed))
-            && !/^[（(]\d+[）)]/.test(trimmed);
-          explainHtml.push(formatExplainLine(trimmed, queryTerms, firstPossibleKey));
-          if (firstPossibleKey) keyLineUsed = true;
+        let matchedPoint = false;
+        const lineFlags = group.explain.map((trimmed) => {
+          if (TITLE_HEAD.test(trimmed) || RULE.test(trimmed)) return false;
+          if (KEY_POINT_PREFIX.test(trimmed) && !isShortSubheadPoint(trimmed)) {
+            matchedPoint = true;
+            return true;
+          }
+          return false;
+        });
+
+        if (hasExamples && !matchedPoint) {
+          for (let idx = group.explain.length - 1; idx >= 0; idx -= 1) {
+            const trimmed = group.explain[idx];
+            if (TITLE_HEAD.test(trimmed)) continue;
+            if (RULE.test(trimmed)) {
+              if (MEANING_RULE.test(trimmed)) {
+                lineFlags[idx] = true;
+                matchedPoint = true;
+                break;
+              }
+              continue;
+            }
+            if (KEY_POINT_PREFIX.test(trimmed) && isShortSubheadPoint(trimmed)) continue;
+            if (AUXILIARY_LINE.test(trimmed)) continue;
+            if (/^(?:接在|前接|附在)/.test(trimmed) && !/(表示|意为|用于|强调|相当于)/.test(trimmed)) continue;
+            lineFlags[idx] = true;
+            matchedPoint = true;
+            break;
+          }
+          if (!matchedPoint) {
+            for (let idx = group.explain.length - 1; idx >= 0; idx -= 1) {
+              const trimmed = group.explain[idx];
+              if (RULE.test(trimmed) && /(表示|意为|用于|强调|相当于)/.test(trimmed)) {
+                lineFlags[idx] = true;
+                break;
+              }
+            }
+          }
         }
+
+        const explainHtml = group.explain.map((trimmed, idx) =>
+          formatExplainLine(trimmed, queryTerms, lineFlags[idx])
+        );
         if (collapseMode && hasExamples) {
           html.push(
             `<div class="grammar-explain-block is-collapsible" role="button" tabindex="0" data-toggle-examples="${groupId}" aria-expanded="${startOpen}" aria-controls="${groupId}">`

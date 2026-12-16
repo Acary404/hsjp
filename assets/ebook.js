@@ -53,10 +53,13 @@
     annotateToolBtns: Array.from(document.querySelectorAll('[data-annotate-tool]')),
     annotateSwatches: Array.from(document.querySelectorAll('[data-annotate-color]')),
     annotateColorPicker: document.getElementById('annotateColorPicker'),
+    annotateSizeLabel: document.getElementById('annotateSizeLabel'),
     annotateSizeInput: document.getElementById('annotateSizeInput'),
     annotateSizeDot: document.getElementById('annotateSizeDot'),
     annotateSizeOutput: document.getElementById('annotateSizeOutput'),
+    annotateMouseHint: document.getElementById('annotateMouseHint'),
     annotateUndoBtn: document.getElementById('annotateUndoBtn'),
+    eraserCursor: document.getElementById('eraserCursor'),
     clearTrigger: document.getElementById('clearAnnotateTrigger'),
     clearMenu: document.getElementById('clearAnnotateMenu'),
     clearCurrentBtn: document.getElementById('clearCurrentPageBtn'),
@@ -83,13 +86,15 @@
       active: false,
       tool: 'pen',
       color: '#e53935',
-      size: 4,
+      penSize: 4,
+      eraserSize: 20,
       strokes: [],
       cache: new Map(),
       drawing: false,
       pointerId: null,
       activeStroke: null,
       activeMode: 'pen',
+      cursorInside: false,
     },
     preload: {
       generation: 0,
@@ -530,13 +535,50 @@
     return AnnotationStore.savePage(pageNumber, snapshot);
   }
 
+  function currentToolSize() {
+    return state.annotate.tool === 'eraser' ? state.annotate.eraserSize : state.annotate.penSize;
+  }
+
+  function updateEraserCursor(clientX, clientY, visible) {
+    if (!els.eraserCursor || !els.canvas) return;
+    if (!visible || !state.annotate.active) {
+      els.eraserCursor.hidden = true;
+      return;
+    }
+    const rect = els.canvas.getBoundingClientRect();
+    const x = clientX - rect.left;
+    const y = clientY - rect.top;
+    if (x < 0 || y < 0 || x > rect.width || y > rect.height) {
+      els.eraserCursor.hidden = true;
+      return;
+    }
+    const diameter = state.annotate.eraserSize;
+    els.eraserCursor.style.width = `${diameter}px`;
+    els.eraserCursor.style.height = `${diameter}px`;
+    els.eraserCursor.style.left = `${x}px`;
+    els.eraserCursor.style.top = `${y}px`;
+    els.eraserCursor.hidden = false;
+  }
+
+  function hideEraserCursor() {
+    state.annotate.cursorInside = false;
+    if (els.reader) els.reader.classList.remove('is-erasing-now');
+    if (els.eraserCursor) els.eraserCursor.hidden = true;
+  }
+
   function syncAnnotateControls() {
+    const isEraser = state.annotate.tool === 'eraser';
+    const currentSize = currentToolSize();
+
     if (els.reader) {
       els.reader.classList.toggle('is-annotating', state.annotate.active);
-      els.reader.classList.toggle('is-eraser', state.annotate.active && state.annotate.tool === 'eraser');
+      els.reader.classList.toggle('is-eraser', state.annotate.active && isEraser);
     }
     if (els.annotateToggle) els.annotateToggle.setAttribute('aria-pressed', String(state.annotate.active));
     if (els.annotateBar) els.annotateBar.hidden = !state.annotate.active;
+    if (!state.annotate.active || (!isEraser && !state.annotate.drawing)) {
+      if (els.eraserCursor && (!isEraser || !state.annotate.active)) els.eraserCursor.hidden = true;
+    }
 
     els.annotateToolBtns.forEach((btn) => {
       const active = btn.dataset.annotateTool === state.annotate.tool;
@@ -551,13 +593,24 @@
     });
     if (els.annotateColorPicker) els.annotateColorPicker.value = state.annotate.color;
 
-    if (els.annotateSizeInput) els.annotateSizeInput.value = String(state.annotate.size);
-    if (els.annotateSizeOutput) els.annotateSizeOutput.textContent = `${state.annotate.size}px`;
+    if (els.annotateSizeLabel) els.annotateSizeLabel.textContent = isEraser ? '橡皮粗细' : '画笔粗细';
+    if (els.annotateSizeInput) {
+      els.annotateSizeInput.min = isEraser ? '8' : '1';
+      els.annotateSizeInput.max = isEraser ? '64' : '24';
+      els.annotateSizeInput.value = String(currentSize);
+    }
+    if (els.annotateSizeOutput) els.annotateSizeOutput.textContent = `${currentSize}px`;
     if (els.annotateSizeDot) {
-      const dotSize = clamp(state.annotate.size, 2, 18);
+      const dotSize = isEraser ? clamp(Math.round(currentSize * 0.34), 6, 18) : clamp(currentSize, 2, 18);
       els.annotateSizeDot.style.width = `${dotSize}px`;
       els.annotateSizeDot.style.height = `${dotSize}px`;
-      els.annotateSizeDot.style.background = state.annotate.tool === 'eraser' ? 'var(--ef-ink-2)' : state.annotate.color;
+      els.annotateSizeDot.style.background = isEraser ? 'transparent' : state.annotate.color;
+      els.annotateSizeDot.style.border = isEraser ? '1.5px solid var(--ef-ink)' : '0';
+    }
+    if (els.annotateMouseHint) {
+      els.annotateMouseHint.textContent = isEraser
+        ? '橡皮模式：左键与右键均为橡皮'
+        : '画笔模式：左键画笔 · 右键橡皮（若与浏览器右键手势冲突，建议在浏览器关闭右键快捷手势或切换橡皮模式）';
     }
   }
 
@@ -575,12 +628,30 @@
     state.annotate.drawing = false;
     state.annotate.pointerId = null;
     state.annotate.activeStroke = null;
+    if (els.reader) els.reader.classList.remove('is-erasing-now');
+    if (state.annotate.tool !== 'eraser') hideEraserCursor();
     redrawAnnotations();
   }
 
-  if (els.canvas) {
-    els.canvas.addEventListener('contextmenu', (event) => {
+  if (els.pageWrap) {
+    els.pageWrap.addEventListener('contextmenu', (event) => {
       if (state.annotate.active) event.preventDefault();
+    });
+    els.pageWrap.addEventListener('mousedown', (event) => {
+      if (state.annotate.active && event.button === 2) event.preventDefault();
+    });
+  }
+
+  if (els.canvas) {
+    els.canvas.addEventListener('pointerenter', (event) => {
+      state.annotate.cursorInside = true;
+      if (state.annotate.active && state.annotate.tool === 'eraser' && event.pointerType === 'mouse') {
+        updateEraserCursor(event.clientX, event.clientY, true);
+      }
+    });
+
+    els.canvas.addEventListener('pointerleave', () => {
+      if (!state.annotate.drawing) hideEraserCursor();
     });
 
     els.canvas.addEventListener('pointerdown', (event) => {
@@ -592,9 +663,13 @@
 
       let mode = state.annotate.tool;
       if (event.pointerType === 'mouse') {
-        if (event.button === 2) mode = 'eraser';
-        else if (event.button === 0) mode = 'pen';
-        else return;
+        if (event.button === 2) {
+          mode = 'eraser';
+        } else if (event.button === 0) {
+          mode = state.annotate.tool === 'eraser' ? 'eraser' : 'pen';
+        } else {
+          return;
+        }
       } else if (event.button === 5) {
         mode = 'eraser';
       }
@@ -604,7 +679,7 @@
 
       const rect = els.canvas.getBoundingClientRect();
       const baseWidth = Math.max(1, rect.width);
-      const effectivePx = mode === 'eraser' ? Math.max(10, state.annotate.size * 2.4) : state.annotate.size;
+      const effectivePx = mode === 'eraser' ? state.annotate.eraserSize : state.annotate.penSize;
       const pt = canvasNormalizedPoint(event);
 
       state.annotate.drawing = true;
@@ -616,10 +691,28 @@
         sizeRatio: Number((effectivePx / baseWidth).toFixed(6)),
         points: [pt],
       };
+
+      if (mode === 'eraser') {
+        if (els.reader) els.reader.classList.add('is-erasing-now');
+        updateEraserCursor(event.clientX, event.clientY, true);
+      } else {
+        if (els.eraserCursor) els.eraserCursor.hidden = true;
+      }
+
       redrawAnnotations();
     });
 
     els.canvas.addEventListener('pointermove', (event) => {
+      if (state.annotate.active) {
+        const showEraserCircle = (state.annotate.drawing && state.annotate.activeMode === 'eraser')
+          || (!state.annotate.drawing && state.annotate.tool === 'eraser' && event.pointerType === 'mouse');
+        if (showEraserCircle) {
+          updateEraserCursor(event.clientX, event.clientY, true);
+        } else if (els.eraserCursor && !els.eraserCursor.hidden) {
+          els.eraserCursor.hidden = true;
+        }
+      }
+
       if (!state.annotate.drawing || event.pointerId !== state.annotate.pointerId || !state.annotate.activeStroke) return;
       event.preventDefault();
       const pt = canvasNormalizedPoint(event);
@@ -636,6 +729,14 @@
       state.annotate.drawing = false;
       state.annotate.pointerId = null;
       state.annotate.activeStroke = null;
+      if (els.reader) els.reader.classList.remove('is-erasing-now');
+
+      if (event.pointerType !== 'mouse' || state.annotate.tool !== 'eraser') {
+        if (els.eraserCursor) els.eraserCursor.hidden = true;
+      } else {
+        updateEraserCursor(event.clientX, event.clientY, true);
+      }
+
       if (finished && finished.points.length) {
         state.annotate.strokes.push(finished);
         persistCurrentAnnotations();
@@ -1022,10 +1123,15 @@
   if (els.annotateToggle) {
     els.annotateToggle.addEventListener('click', () => {
       state.annotate.active = !state.annotate.active;
-      if (!state.annotate.active) cancelActiveStroke();
+      if (!state.annotate.active) {
+        cancelActiveStroke();
+        hideEraserCursor();
+      }
       syncAnnotateControls();
       els.status.textContent = state.annotate.active
-        ? '批注模式已开启：鼠标左键画笔、右键橡皮，或使用上方画笔工具。'
+        ? (state.annotate.tool === 'eraser'
+          ? '批注模式已开启（橡皮）：左键与右键均为橡皮擦除。'
+          : '批注模式已开启（画笔）：鼠标左键画笔、右键橡皮。')
         : '已退出批注模式。';
     });
   }
@@ -1055,7 +1161,15 @@
 
   if (els.annotateSizeInput) {
     els.annotateSizeInput.addEventListener('input', () => {
-      state.annotate.size = clamp(Number(els.annotateSizeInput.value) || 4, 1, 24);
+      if (state.annotate.tool === 'eraser') {
+        state.annotate.eraserSize = clamp(Number(els.annotateSizeInput.value) || 20, 8, 64);
+        if (els.eraserCursor && !els.eraserCursor.hidden) {
+          els.eraserCursor.style.width = `${state.annotate.eraserSize}px`;
+          els.eraserCursor.style.height = `${state.annotate.eraserSize}px`;
+        }
+      } else {
+        state.annotate.penSize = clamp(Number(els.annotateSizeInput.value) || 4, 1, 24);
+      }
       syncAnnotateControls();
     });
   }

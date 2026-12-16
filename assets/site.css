@@ -1210,23 +1210,28 @@ summary {
   margin: 0.38rem 0;
   white-space: pre-wrap;
 }
+.grammar-keypoint {
+  margin-top: 0.6rem;
+}
 .focus-stroke {
-  padding: 0 0.08em;
-  background: linear-gradient(transparent 28%, var(--ef-mark) 28% 86%, transparent 86%);
+  padding: 0.04em 0.16em;
+  background: linear-gradient(transparent 14%, var(--ef-mark) 14% 92%, transparent 92%);
   font-weight: 700;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
 }
 .grammar-rule {
   margin: 0.55rem 0;
   padding: 0.55rem 0.7rem 0.55rem 0.65rem;
-  border-left: 4px solid var(--ef-trace);
+  border-left: 3px solid var(--ef-ink-2);
   background: color-mix(in srgb, var(--ef-chip) 38%, transparent);
 }
 .grammar-rule .rule-label {
   display: inline-block;
   margin-right: 0.45rem;
-  padding: 0.03em 0.32em;
-  background: var(--ef-signal);
-  color: var(--ef-on-signal);
+  padding: 0.03em 0.35em;
+  background: var(--ef-chip);
+  color: var(--ef-ink);
   font-family: var(--ef-font-ui);
   font-size: 0.78em;
   font-weight: 800;
@@ -1245,7 +1250,7 @@ summary {
   flex: none;
   width: 4px;
   height: 1.1em;
-  background: var(--ef-trace);
+  background: var(--ef-ink);
 }
 .grammar-example {
   display: grid;
