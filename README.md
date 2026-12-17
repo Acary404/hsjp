@@ -5,7 +5,7 @@
 <h1 align="center">HSJP · 新高考日语知识总结</h1>
 
 <p align="center">
-  面向《新高考日语知识总结与练习》的纯静态日语语法检索与原书阅读站 · 零构建依赖 · 开箱部署 GitHub Pages
+  面向《新高考日语知识总结与练习》的纯静态日语语法检索与原书阅读站 · 零构建依赖 · GitHub Actions 自动部署华为云 OBS
 </p>
 
 <p align="center">
@@ -22,7 +22,7 @@
 
 ## 项目简介
 
-**HSJP（High School Japanese）** 是一个专为新高考日语学习者与师生整理的公开静态知识库。网站将语法梳理检索与教材原页阅读打通，无需后端服务或构建工具，所有页面与数据直接作为静态资源托管于 GitHub Pages。
+**HSJP（High School Japanese）** 是一个专为新高考日语学习者与师生整理的公开静态知识库。网站将语法梳理检索与教材原页阅读打通，无需后端服务或构建工具，源码托管于 GitHub，推送 `main` 分支后通过 GitHub Actions 自动增量部署至华为云 OBS（中国-香港）。
 
 ## 核心功能
 
@@ -64,8 +64,11 @@
 ├── ryyffl.html             # 日语语法分类查询
 ├── Ebook.html              # 电子书原页阅读与批注
 ├── settings.html           # 设置与关于二级页面
-├── CNAME                   # GitHub Pages 自定义域名（hsjp.acary.top）
-├── .nojekyll               # 禁用 Jekyll 处理
+├── .github/
+│   ├── workflows/
+│   │   └── deploy-obs.yml  # GitHub Actions 自动部署工作流
+│   └── scripts/
+│       └── deploy_obs.py   # 华为云 OBS 增量同步脚本
 └── assets/
     ├── favicon.svg         # 站点矢量图标
     ├── endfield.css        # 基础视觉系统样式
@@ -94,12 +97,13 @@ python -m http.server 8000
 - 电子书：`http://localhost:8000/Ebook.html?bookPage=1`
 - 设置：`http://localhost:8000/settings.html`
 
-## GitHub Pages 部署
+## 自动部署（GitHub Actions → 华为云 OBS）
 
-本项目为纯静态站点，根目录已配置 `.nojekyll` 与 `CNAME`（指向 `hsjp.acary.top`）：
-1. 确保全部代码已推送至 `Acary404/hsjp` 的 `main` 分支；
-2. 如原先曾在旧仓库绑定自定义域名 `hsjp.acary.top`，先在旧仓库 `Settings → Pages` 中清空 Custom domain 解除绑定；
-3. 在本仓库 `Settings → Pages` 中将 Source 设为 **Deploy from a branch**（分支选择 `main` / `/ (root)`），保存后绑定并开启 `Enforce HTTPS` 即可。
+本项目为纯静态站点，通过 `.github/workflows/deploy-obs.yml` 与 `.github/scripts/deploy_obs.py` 实现自动增量发布：
+1. 在仓库 `Settings → Secrets and variables → Actions` 中配置最小权限 IAM 访问密钥 `HUAWEICLOUD_OBS_AK` 与 `HUAWEICLOUD_OBS_SK`（仅授权目标桶）；
+2. 修改 `index.html`、`ryyffl.html`、`Ebook.html`、`settings.html` 或 `assets/**` 并推送至 `main` 分支后，工作流会自动触发；
+3. 部署脚本按文件 MD5 与 OBS `ETag` 增量比对：仅上传新增或修改的文件，跳过未变更资源（如未改动的教材图片），清理桶内过期旧文件，并为 HTML（`no-cache, must-revalidate`）与静态资源（`public, max-age=2592000`）配置分级缓存头；
+4. 也可在 GitHub Actions 页面手动触发 `workflow_dispatch`，支持 `dry_run`（仅演练对比）与 `force_upload`（强制全量刷新）。
 
 ## 内容与许可说明
 

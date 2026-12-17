@@ -1,0 +1,57 @@
+name: Deploy HSJP to Huawei Cloud OBS
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'index.html'
+      - 'ryyffl.html'
+      - 'Ebook.html'
+      - 'settings.html'
+      - 'assets/**'
+      - '.github/scripts/deploy_obs.py'
+      - '.github/workflows/deploy-obs.yml'
+  workflow_dispatch:
+    inputs:
+      force_upload:
+        description: '强制全量重新上传（刷新所有文件与缓存头）'
+        required: false
+        default: false
+        type: boolean
+      dry_run:
+        description: '仅演练对比，不实际修改 OBS'
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: deploy-hsjp-obs
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Huawei Cloud OBS SDK
+        run: python -m pip install --upgrade pip esdk-obs-python
+
+      - name: Sync site files to Huawei Cloud OBS
+        env:
+          HUAWEICLOUD_OBS_AK: ${{ secrets.HUAWEICLOUD_OBS_AK }}
+          HUAWEICLOUD_OBS_SK: ${{ secrets.HUAWEICLOUD_OBS_SK }}
+          OBS_BUCKET: acary-web-hsjp
+          OBS_ENDPOINT: obs.ap-southeast-1.myhuaweicloud.com
+        run: |
+          ARGS=""
+          if [ "${{ inputs.force_upload }}" = "true" ]; then ARGS="$ARGS --force"; fi
+          if [ "${{ inputs.dry_run }}" = "true" ]; then ARGS="$ARGS --dry-run"; fi
+          python .github/scripts/deploy_obs.py $ARGS
