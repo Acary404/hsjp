@@ -6,7 +6,7 @@
   const SITE = window.NKGJ_SITE;
   const PAGE_COUNT = Number(DATA && DATA.printedPageCount) || 234;
   const IMAGE_BASE = DATA && typeof DATA.pageImageBase === 'string' ? DATA.pageImageBase : 'assets/ebook/pages/';
-  const IMAGE_EXT = DATA && typeof DATA.pageImageExt === 'string' ? DATA.pageImageExt : 'jpg';
+  const IMAGE_EXT = DATA && typeof DATA.pageImageExt === 'string' ? DATA.pageImageExt : 'webp';
   const IMAGE_VERSION = DATA && typeof DATA.pageImageVersion === 'string' ? DATA.pageImageVersion : '';
   const LEGACY_PAGE_OFFSET = 4;
   const DEFAULT_IMAGE_RATIO = 1683 / 1190;

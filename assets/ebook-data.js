@@ -1,7 +1,7 @@
 /*
  * Public e-book metadata.
- * Pages are pre-rendered images under pageImageBase: 001.jpg is printed page 1.
- * After replacing the page images, update pageImageVersion (first 12 hex of the SHA-256 of 001.jpg)
+ * Pages are pre-rendered images under pageImageBase: 001.webp is printed page 1.
+ * After replacing the page images, update pageImageVersion (first 12 hex of the SHA-256 of 001.webp)
  * so browsers stop using cached copies.
  */
 (function () {
@@ -32,8 +32,8 @@
     description: '扫描版教材阅读器，按书页图片逐页阅读，支持印刷书页定位、缩放、批注与语法索引跳转。',
     sourceNote: '阅读器按印刷书页图片逐页显示；页码映射已按正文首页、末尾练习和索引页核对。',
     pageImageBase: 'assets/ebook/pages/',
-    pageImageExt: 'jpg',
-    pageImageVersion: '46ceddd63df7',
+    pageImageExt: 'webp',
+    pageImageVersion: '4b3eb6c27597',
     downloadUrl: 'https://wwbfh.lanzoul.com/i3rtV4jpwphi',
     totalPages: PRINTED_PAGE_COUNT,
     printedPageCount: PRINTED_PAGE_COUNT,

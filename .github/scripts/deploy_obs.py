@@ -36,6 +36,7 @@ CONTENT_TYPES: Dict[str, str] = {
     ".svg": "image/svg+xml; charset=utf-8",
     ".jpg": "image/jpeg",
     ".jpeg": "image/jpeg",
+    ".webp": "image/webp",
     ".png": "image/png",
     ".ttf": "font/ttf",
     ".woff2": "font/woff2",
